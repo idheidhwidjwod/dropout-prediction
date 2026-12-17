@@ -231,7 +231,7 @@ therefore be checked against a file in this repository without the data; rerunni
    `analysis/.venv/bin/python -m pytest analysis/tests -q` (16 tests on
    synthetic tables, no project data).
 
-5. **Course report:** `python paper/course/make_report_macros.py` (also the last analysis step of `run.sh`), then
+5. **Course report:** `python paper/course/make_report_macros.py` and `python paper/course/make_p3_appendix.py` (package 3 appendices; both also run at the end of `run.sh`), then
    from `paper/course/`: `tectonic report.tex` (or `latexmk -pdf report.tex`). The macros are copied from the run on
    the research share, so the report always describes the data the three packages ran on.
 

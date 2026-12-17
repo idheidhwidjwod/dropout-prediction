@@ -67,6 +67,7 @@ echo "[8/9] figures, macros, stats.json, checks"
 $PY $S/55_figures.py
 $PY $S/60_macros.py
 $PY ../paper/course/make_report_macros.py   # numbers of the joint course report (paper/course/report.tex)
+$PY ../paper/course/make_p3_appendix.py     # package 3 appendices of the course report (paper/course/p3_appendix.tex)
 $PY $S/check_macros.py
 if [ "${1:-}" != "--no-pdf" ]; then
   echo "[9/9] PDF"
