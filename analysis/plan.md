@@ -474,3 +474,11 @@ opposite for stopping within a sitting. Two tests connect the two packages.
   of these history features for the two E17 classes.
 - WP2's feature script (71_wp2_features.py) and helpers (wp2_common.py) are taken unchanged from main.
 - Script `scripts/55_wp2_bridge.py` -> `output/wp2_bridge_e19.json` (aggregates only).
+- Script `scripts/55_wp2_bridge.py` -> `output/wp2_bridge_e19.json` (aggregates only).
+
+## E20 final model against the strongest baseline (17 Dec 2026, written before computing)
+Course-report review point: the P3 gain is reported against M3 (GB), but M4 (RF) has the higher baseline AUC.
+Compute the paired difference final model minus cached M4, same rows, folds, per-fold tuned settings (E6/E8) and
+1,000 learner-bootstrap resamples, in CV and on the temporal split. Report it whatever its sign, in Table I of the
+course report next to the gain over M3. No new model, no new tuning. Script `57_rf_reference.py`, output
+`output/rf_reference_e20.json`.

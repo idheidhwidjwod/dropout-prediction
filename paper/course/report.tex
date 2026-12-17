@@ -29,9 +29,9 @@ protocol (learner-grouped cross-validation, temporal split, learner-bootstrap in
 type, encoded by embeddings and by LLM ratings, adds no measurable signal: every apparent gain is matched by a
 shuffled-text control. (2) Whether a learner returns after stopping is predicted as well by an 11-feature logit as by
 110-feature boosting, with far better calibration, and depends mostly on who the learner is. (3) \nSignals{}
-psychology-based signals plus nested-CV tuning raise the hazard AUC to \finalAuc{} (\finalGain), and a latent class
-logit finds two learner types: \lcBshare{} of learners stop \lcBorPoint{} times more readily, and not at section
-boundaries. We turn these results into concrete actions for the platform.
+psychology-based signals plus nested-CV tuning raise the hazard AUC to \finalAuc{} (\finalGain; \finalGainRF{} over the stronger random forest; same direction
+but not significant on later sittings), and a latent class logit finds two learner types: \lcBshare{} of learners stop
+\lcBorPoint{} times more readily, with no evidence of extra stops at section boundaries. We turn these results into concrete actions for the platform.
 \end{abstract}
 
 \section{Introduction}
@@ -47,6 +47,9 @@ by a return, so a stop is often a pause. The model predicts, but leaves three qu
 \item \textbf{P3, why and who} (T.~Kovacs): do signals from the psychology of stopping help, which learners stop
 easily, and can they be spotted early enough to act?
 \end{itemize}
+The data preparation and the baselines M0--M5 come from that pipeline; the three extensions, their code and every
+result below are ours. Unlike most dropout studies, which work on course-level MOOC logs
+\cite{kloft2014,whitehill2017,gardner2018umuai}, we predict view by view inside one lesson.
 Every extension is \emph{added} to a strong existing model and judged by the paired change in AUC with a
 95\% interval; a change whose interval contains 0 is reported as ``no evidence''. Code and documentation: \codeLink.
 
@@ -70,7 +73,9 @@ out-of-fold predictions pooled, AUC as the main metric; (ii) a temporal split: t
 \cutDate{} (\temporalQ{} of views, \nTrainSit{} sittings), test on the \nTestSit{} later ones; (iii) 95\% intervals from
 1,000 resamples of \emph{learners} (views of one learner are not independent), with paired differences between models;
 (iv) every extension and its expected direction were written into the plan file before the result was computed, and
-deviations are logged. No setting is chosen on test folds.
+deviations are logged. No setting is chosen on test folds. We report many intervals without a multiplicity
+correction, so isolated results near $p=.05$ are called weak. The data are a private research share; the repository
+holds the code and every aggregate result file, so each number can be checked without the data (Appendix~B).
 
 \textbf{Baselines} (Table~\ref{tab:ladder}): M0 a life table (hazard by position only); M1 an L2-regularised logistic
 hazard with position dummies; M2 a complementary log-log (proportional hazards) model; M3 histogram gradient boosting
@@ -80,22 +85,22 @@ hazard with position dummies; M2 a complementary log-log (proportional hazards) 
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Hazard at display time, 5-fold learner-grouped CV. AUC with 95\% learner-bootstrap interval; \gain:
-paired difference with M3. Bottom: package~3.}
+paired difference with M3 (GB) and with M4 (RF), the stronger baseline. Bottom: package~3.}
 \label{tab:ladder}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-Model & AUC & \gain{} vs M3 \\
+Model & AUC & \gain{} vs M3 & \gain{} vs M4 \\
 \midrule
-M0 position only (life table) & \ladMZero & \\
-M1 logistic hazard & \ladMOne & \\
-M2 cloglog hazard & \ladMTwo & \\
-M5 GRU sequence & \ladMFive & \\
-M3 gradient boosting (GB) & \ladMThree & -- \\
-M4 random forest (RF) & \ladMFour & \\
+M0 position only (life table) & \ladMZero & & \\
+M1 logistic hazard & \ladMOne & & \\
+M2 cloglog hazard & \ladMTwo & & \\
+M5 GRU sequence & \ladMFive & & \\
+M3 gradient boosting (GB) & \ladMThree & -- & \\
+M4 random forest (RF) & \ladMFour & \rfVsGB & -- \\
 \midrule
-GB + \nSignals{} signals (P3) & \sigAuc & \sigGain \\
-GB + signals + tuned settings (P3) & \textbf{\finalAuc} & \textbf{\finalGain} \\
+GB + \nSignals{} signals (P3) & \sigAuc & \sigGain & \\
+GB + signals + tuned settings (P3) & \textbf{\finalAuc} & \textbf{\finalGain} & \textbf{\finalGainRF} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -210,7 +215,9 @@ generation, effort jumps, rushed views, fatigue, monotony of modality, and unres
 \sigGain{} (M4: \sigGainRF), all of it after the first three views (\sigGainLate; first three: \sigGainEarly). The SHAP \cite{lundberg2017}
 ranking was checked for bookkeeping fields that could leak the outcome. \textbf{Tuning:} GB settings were chosen by
 nested CV (\nSettings{} settings, 3 inner folds, never on the outer test fold). The winner is more regularised
-(\tunedSetting) and adds \tuneGain{} on its own. Final model: \finalAuc{}, \finalGain{} over M3; on later sittings
+(\tunedSetting) and adds \tuneGain{} on its own; the baselines keep the paper's settings, so the effect of the
+signals alone is the \sigGain{} above. Final model: \finalAuc{}, \finalGain{} over M3 and \finalGainRF{} over the
+stronger RF (M4); on later sittings
 \finalTempAuc{} vs \finalTempBase{} (\finalTempGain): same direction, too few sittings to conclude. Text adds nothing
 on top (history of typed answers \ansHistGain; meaning of the previous answer \prevAnsGain).
 
@@ -264,9 +271,9 @@ First sitting / trial lesson (P2) & \lcAfirst{} / \lcAtrial & \lcBfirst{} / \lcB
 \end{tabular}}
 \end{table}
 
-The $\times$\mixOR{} spread is well described by one learner in four who stops \lcBorPoint{} times more readily and
-anywhere, while persisters stop at natural breaks. Early quitters type half as often and return less, but have the same
-history as persisters, which is why profile features cannot find them.
+The $\times$\mixOR{} spread is well described by one learner in four who stops \lcBorPoint{} times more readily, with
+no evidence of extra stops at section boundaries, while persisters stop at natural breaks. Early quitters type half as often and return less, but have the same
+history as persisters, consistent with profile features not finding them.
 
 \textbf{Early warning.} At the display of screen 3 (\ewN{} sittings; \ewRate{} end by screen 7 without completing), a
 profile logistic model (account, device, lesson type) is near chance (AUC \ewProfile), while the final GB reaches
@@ -310,8 +317,8 @@ low for a cheap, optional reminder and serious if flags were used to allocate tu
 \textbf{How we evaluated it.} Following \cite{gardner2019}, we compared the AUC of the final hazard model by subgroup:
 guests \subAucGuest{} against organisation accounts \subAucOrg{} (difference not tested; the guest group is small,
 \subEndsGuest{} sitting ends). We measured calibration, since over-confident probabilities exaggerate risk: slope
-\wpTwoBaseSlope{} for the paper's return model. And we measured how often a flag is right: the 10\% of views at
-highest risk contain only \decRfTenRecall{} of abandonments.
+\wpTwoBaseSlope{} for the paper's return model. And we measured how often a flag is right: with the paper's abandonment
+model (RF), the 10\% of views at highest risk contain only \decRfTenRecall{} of abandonments.
 
 \textbf{What we did.} (1) We separated pausing from abandoning: P2 predicts the return itself, so a reminder can be
 limited to learners unlikely to come back instead of everyone who stops. (2) P2 proposes a calibrated logit instead of

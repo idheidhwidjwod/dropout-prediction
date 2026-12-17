@@ -47,6 +47,7 @@ MODE=display $PY $S/39_tuning.py > output/tuning_e6.log 2>&1                  # 
 MODE=display $PY $S/41_explore.py > output/explore_e12.log 2>&1               # E12 search on development learners (lockbox excluded)
 MODE=display $PY $S/43_temporal_shift.py > output/temporal_shift_e7.log 2>&1  # E7 why the temporal gain vanishes
 MODE=display $PY $S/44_final.py > output/final_e8_e9_e11.log 2>&1             # E8 cumulative gain, E9 decision value, E11 subgroups
+MODE=display $PY $S/57_rf_reference.py > output/rf_reference_e20.log 2>&1          # E20 final model vs the strongest baseline (RF)
 $PY $S/46_mixed_logit.py > output/mixed_logit_e10.log 2>&1                    # E10 panel mixed logit (choice model)
 MODE=display $PY $S/48_followups.py > output/followups_e13.log 2>&1           # E13 review follow-ups
 MODE=display $PY $S/49_answer_history.py > output/answer_history_e14.log 2>&1 # E14 answer history (from WP1), display time
