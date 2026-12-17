@@ -1,0 +1,56 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the models can and cannot do.}
+Leaving a generated lesson is predictable to a moderate degree before it happens, and the gain over a position-only
+baseline survives a test on later weeks and on learners the model has never seen. The tree ensembles win because the
+signal is a set of interactions (where in the block, after what kind of view, in which kind of lesson) rather than a
+smooth trend; the sequence model does not add to that on sittings this short, and the linear hazards are not only less
+discriminating but also over-confident. The proportional-hazards form brings no advantage over the logistic one in
+discrete time, consistent with the theory that the two links differ little when hazards are small \cite{tutz2016}.
+
+\paragraph{When the prediction is made matters.}
+Much of what looks like prediction at the end of a view is the trace of the exit itself: a view left without submitting
+or after a long idle period is, by construction, likely to be the last. Studies that score a model on the final record of
+a session, or that pool features over the whole session, therefore overstate what an early-warning system could achieve.
+We recommend reporting the display-time score as the primary result and the exit-time score as an upper bound.
+
+\paragraph{What drives leaving.}
+Learners stop at natural boundaries: deep in a subsection, on a revisit, on a repeated try, after a passive view. These
+are properties of the lesson flow that the platform controls. The earlier views carry the learner's state at the start
+of a sitting, and content dominates later, which suggests that interventions in the first views should respond to the
+learner (a wrong answer, a long pause) and interventions later should change what is shown (a shorter block, a different
+modality). The wording of the item adds nothing measurable beyond its length and modality, so a platform that wants
+to reduce leaving has more to gain from block structure and modality than from rewriting items, a hypothesis for an
+experiment rather than a causal claim. The absence of any context effect once behaviour is known is reassuring for fairness: the model does not need
+to know who the learner is to anticipate leaving. The content signal, however, is entangled with the lesson type and
+with the match to the engine record, so the observational associations here are hypotheses for experiments, not causal
+claims about modality or length.
+
+\paragraph{Leaving is not dropping out.}
+The most consequential finding concerns the label. Most non-completed sitting ends are pauses, returns are spread over
+hours and days, and returning learners usually start a new attempt, so neither a session-level nor an attempt-level label
+measures abandonment. A warning system tuned to session ends would mostly flag learners who were going to return anyway.
+Abandonment, in contrast, concentrates in the first views and in light, single-view sittings of guests and try-out
+lessons, and it is predictable, but the decision view shows what ``predictable'' buys: at a selective operating point the
+flag catches fewer than half of the abandonments and is wrong most of the time, because abandonment is rare per view.
+A teacher or a platform acting on the score should therefore prefer actions that cost nothing when wrong, such as a
+shorter next block or an easier next item, over interruptions or human follow-up. Whether a learner who has just stopped will come back can be told only modestly from the sitting alone, which argues for re-engagement policies that do not depend on that prediction, such as a reminder that is cheap to
+ignore.
+
+\paragraph{Limitations.}
+The data cover the weeks from \dateFirst{} to \dateLast{} on one platform, after a telemetry fix, with a mix of public, guest and organisation learners
+and a long tail of lessons; the effective sample for the leave-type models is a few hundred learners, so their intervals
+are wide. Sittings are defined by a gap rule; results are stable for shorter and longer gaps, but other rules are
+possible. Completion comes from a telemetry event that agrees with the production attempt outcome in \valAgree{} of closed attempts,
+and the abandoned label depends on the follow-up window. The exact content join covers \matchViewPct{} of views and is
+slightly less complete at sitting ends, which we addressed with matched-only analyses. Tab-visibility and tutor-question texts were not available at the row level. All findings are associational:
+we did not intervene.
+
+\paragraph{Ethics.}
+The analysis uses pseudonymous platform telemetry under the platform's research clause, after deletion of internal and
+test accounts and with study participants excluded; no learner text is reported. A deployed warning system should be
+used to adapt content or offer breaks, not to rank or report individual learners, and its errors (most stops are pauses;
+most flags are wrong) should be communicated to anyone who acts on it. Because abandonment concentrates on first views of
+guests on try-out lessons, a deployed flag would act most often on anonymous newcomers; withholding or degrading content
+for likely leavers would be a misuse.

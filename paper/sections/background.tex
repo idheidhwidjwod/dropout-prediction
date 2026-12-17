@@ -1,0 +1,52 @@
+\section{Background}
+\label{sec:background}
+
+\paragraph{Dropout prediction at scale.}
+Predicting who stops is one of the oldest problems in learning at scale. Early MOOC work framed it as a weekly
+classification task over clickstream counts \cite{kloft2014,botelorenzo2017} and moved to temporal and stacked models
+\cite{fei2015,xing2016}; later studies added deep sequence models and richer context
+\cite{whitehill2017,feng2019}, and reviews list dozens of feature sets and learners
+\cite{dalipi2018,gardner2018umuai}. Two methodological lessons recur. First, evaluation choices drive the headline:
+models validated on the same course and term look better than models transferred across time, and a fair comparison
+needs a temporal or cross-cohort test \cite{gardner2018jla,hlosta2017}. Second, the label is a modelling decision.
+``Dropout'' has been defined as no activity in the last week, as not earning a certificate, or as not returning, and the
+choice changes what is predicted \cite{whitehill2017,kizilcec2013,prenkaj2020}, and attrition differs by what learners
+intended to do \cite{kizilcec2015,moore2026}. Engagement trajectories in MOOCs already showed that
+disengagement takes several forms rather than one \cite{kizilcec2013}, and the MOOC completion debate showed that
+low completion is partly a property of the audience rather than of the course \cite{reich2019}.
+
+\paragraph{Within-session disengagement and early warning.}
+Finer-grained work in tutoring systems detects disengagement inside a session from log patterns \cite{cocea2009},
+predicts quitting from reading behaviour \cite{mills2014}, follows the affective states that precede it \cite{baker2010},
+and flags wheel-spinning, persisting without mastering \cite{beck2013,botelho2019}. Early-warning systems in higher
+education \cite{arnold2012,jayaprakash2014} and MOOC stopout prediction \cite{sharkey2014,whitehill2015} turned such
+scores into alerts and nudges, and found that a score is only useful together with a cheap action and an honest account
+of its false alarms. Our unit, a single content view of a generated lesson, sits between these session-level detectors
+and the weekly MOOC models.
+
+\paragraph{Discrete-time survival models.}
+When the question is \emph{when} a learner stops, a discrete-time hazard model is the natural frame
+\cite{singer1993,tutz2016}: the data are expanded to one row per learner and period, and any binary classifier that
+outputs the conditional probability of the event in that period is a hazard model. A logistic link gives the
+proportional-odds model; a complementary log-log link with period-specific intercepts gives the grouped-time
+proportional-hazards model \cite{prentice1978grouped}, the discrete counterpart of the Cox model \cite{cox1972}.
+Tree ensembles \cite{breiman2001,friedman2001} and random survival forests \cite{ishwaran2008} relax linearity, and
+recurrent networks such as the GRU \cite{cho2014} read the event history directly. Competing events, such as
+finishing versus quitting, call for cause-specific hazards \cite{prentice1978competing}. Evaluation uses
+discrimination per horizon, the (integrated) Brier score \cite{graf1999} and calibration \cite{vancalster2019}.
+
+\paragraph{Leakage.}
+Prediction studies on logs are prone to leakage: features computed with information that is only available after the
+moment of prediction, or that are side effects of the outcome itself \cite{kaufman2012}. In within-session prediction
+the risk is acute, because the event that ends a session (closing the tab, not submitting) also shapes the last logged
+record. We therefore separate what is known when a piece of content is shown from what is known when it is left.
+
+\paragraph{Generated lessons.}
+Generative platforms assemble each lesson while the learner works through it: an engine chooses the next activity
+and a language model writes it \cite{kasneci2023}. This changes the dropout question in two ways. The unit is a short
+content view rather than a week, and the content itself is a variable the platform controls (modality, length,
+authored or generated). If content signals predicted leaving, a platform could act on them; if leaving is driven by where
+the learner is and how they have worked so far, interventions should target the learner state instead. At the level of single
+content views of generated lessons we know of no study that models leaving or that separates leaving followed by a
+return from leaving for good; at course level, the disengaging and auditing trajectories of \cite{kizilcec2013} and the
+attrition-by-intent analyses \cite{kizilcec2015,moore2026} are the coarse-grained precedent.

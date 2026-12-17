@@ -1,0 +1,6 @@
+# Optional extras, not needed by run.sh (which installs requirements.txt only). From the repository root:
+#   analysis/.venv/bin/pip install -r analysis/requirements-extra.txt
+pytest==9.2.0      # analysis/tests (16 tests on synthetic tables); version of the last test run
+ipykernel==7.4.0   # run the package 1 notebooks from an editor such as VS Code; version in the project venv
+jupyter            # or run the notebooks in the browser (version not recorded)
+biogeme            # optional cross-check of the nested logit in scripts/37_choice.py (version not recorded)

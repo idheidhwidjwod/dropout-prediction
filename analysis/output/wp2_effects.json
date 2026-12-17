@@ -1,0 +1,128 @@
+{
+ "n": 1023,
+ "B": 1000,
+ "n_fail": 0,
+ "effects": [
+  {
+   "feature": "frequency",
+   "scenario": "1 -> 7 sittings in previous 7 days",
+   "n rows": 697,
+   "P low": 0.4724110164730736,
+   "P high": 0.7278519086254083,
+   "effect (points)": 25.544089215233466,
+   "CI low": 14.763036502040702,
+   "CI high": 34.47577913755732,
+   "CI excludes 0": true
+  },
+  {
+   "feature": "guest",
+   "scenario": "regular account -> guest",
+   "n rows": 1023,
+   "P low": 0.5724336357424477,
+   "P high": 0.38525033426410715,
+   "effect (points)": -18.71833014783405,
+   "CI low": -28.36051378114161,
+   "CI high": -9.81011372054681,
+   "CI excludes 0": true
+  },
+  {
+   "feature": "first_sitting",
+   "scenario": "has a history -> first sitting",
+   "n rows": 1023,
+   "P low": 0.5363980825849515,
+   "P high": 0.39153470708203775,
+   "effect (points)": -14.486337550291372,
+   "CI low": -22.662508987504477,
+   "CI high": -5.706266100255051,
+   "CI excludes 0": true
+  },
+  {
+   "feature": "trial_lesson",
+   "scenario": "regular lesson -> public trial lesson",
+   "n rows": 1023,
+   "P low": 0.5668366197083227,
+   "P high": 0.42875700223050833,
+   "effect (points)": -13.807961747781434,
+   "CI low": -22.79071131181964,
+   "CI high": -6.021204494868093,
+   "CI excludes 0": true
+  },
+  {
+   "feature": "no_answer",
+   "scenario": "answered (rate 0.60, ended correct) -> no answer",
+   "n rows": 1023,
+   "P low": 0.5979784804747064,
+   "P high": 0.4795577339122368,
+   "effect (points)": -11.842074656246954,
+   "CI low": -20.649388339997373,
+   "CI high": -0.5138394259932968,
+   "CI excludes 0": true
+  },
+  {
+   "feature": "length",
+   "scenario": "1 -> 11 views in the sitting",
+   "n rows": 1023,
+   "P low": 0.47721400067870634,
+   "P high": 0.5762920468099649,
+   "effect (points)": 9.907804613125858,
+   "CI low": 1.8831025070625413,
+   "CI high": 19.16185363722196,
+   "CI excludes 0": true
+  },
+  {
+   "feature": "other_lessons",
+   "scenario": "1 -> 4 other lessons seen before",
+   "n rows": 697,
+   "P low": 0.6370299663765123,
+   "P high": 0.5736840439437076,
+   "effect (points)": -6.334592243280468,
+   "CI low": -10.998211673046466,
+   "CI high": 0.8824066443126755,
+   "CI excludes 0": false
+  },
+  {
+   "feature": "returned_before",
+   "scenario": "never returned -> already returned to a lesson",
+   "n rows": 697,
+   "P low": 0.5819831086420828,
+   "P high": 0.6157993660057878,
+   "effect (points)": 3.381625736370497,
+   "CI low": -7.258119133427885,
+   "CI high": 13.802263660023051,
+   "CI excludes 0": false
+  },
+  {
+   "feature": "success_rate",
+   "scenario": "success rate 0.33 -> 1.00",
+   "n rows": 489,
+   "P low": 0.6456033110849599,
+   "P high": 0.6242953493904826,
+   "effect (points)": -2.130796169447735,
+   "CI low": -12.18856456155358,
+   "CI high": 9.017131722618432,
+   "CI excludes 0": false
+  },
+  {
+   "feature": "recency",
+   "scenario": "0.0 -> 1.6 days since previous sitting",
+   "n rows": 697,
+   "P low": 0.6213099068372385,
+   "P high": 0.6005216800236471,
+   "effect (points)": -2.078822681359138,
+   "CI low": -7.490090234527173,
+   "CI high": 2.4423454771990176,
+   "CI excludes 0": false
+  },
+  {
+   "feature": "ended_on_error",
+   "scenario": "last answer correct -> wrong",
+   "n rows": 489,
+   "P low": 0.6415180417643382,
+   "P high": 0.6319165204246302,
+   "effect (points)": -0.9601521339708041,
+   "CI low": -12.467673914287388,
+   "CI high": 12.38839414282835,
+   "CI excludes 0": false
+  }
+ ]
+}

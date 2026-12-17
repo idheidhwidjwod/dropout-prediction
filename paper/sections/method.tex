@@ -1,0 +1,128 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Platform and lessons}
+Ariadne (pseudonym) is a generative learning platform. A lesson is divided into sections and subsections; within a
+subsection an engine runs a sequence of rounds, and each round delivers one \emph{view}: a short text, a diagram, a
+video or image, or an activity (multiple choice, fill-in, drag-and-drop, open answer graded by a language model, a short
+role play). The engine either serves an authored piece from the lesson file or generates a new one from the lesson
+material and the learner's answers so far. Learners can leave at any time and resume later, in the same attempt or by
+restarting the lesson. The catalogue covers technical and professional topics; besides public catalogue lessons, the data
+contain public try-out samples, lessons of customer organisations (reported only as anonymised tokens) and lessons
+learners generated for themselves.
+
+\subsection{Data and cleaning}
+We use the cleaned, pseudonymous research layer of the platform's telemetry. The cleaning, documented with the data,
+deletes platform-internal and test accounts and sales-demo lessons, replaces learner, session and organisation identifiers
+with salted hashes or tokens, and keeps only coarse context (account class, device, country where at least ten learners
+share it). Row-level events were exported for the last six months; we use the \nRawExits{} view-exit events, of which
+\nExitsSession{} carry a lesson-attempt identifier (all after a telemetry fix in August), from \nSessionsRaw{} attempts and
+\nLearnersRaw{} learners. We excluded, in this order, rows of learners first seen after the learner table was exported
+(\nExclUnknown{}), rows of research-study participants (\nExclParticipant{}), rows of the research-study lessons
+(\nExclStudyLesson{}), rows without a lesson label (\nExclNoLesson{}) and rows of the \nExclNotInProdSess{} attempts
+that the production cleaning had deleted (\nExclNotInProd{} rows; \joinPct{} of the remaining telemetry attempts join the
+production attempt table). Attempts carrying more than one learner hash
+(\nMultiLearner{} identity merges) were assigned to their modal learner.
+The analysed sample has \nViews{} views in \nSittings{} sittings, \nAttempts{} lesson attempts, \nLearners{} learners and
+\nLessons{} lessons, from \dateFirst{} to \dateLast{}. Views come from public catalogue lessons (\shareCatalogue{}), public
+samples (\shareSample{}), customer lessons (\shareCustomer{}) and learner-generated lessons (\sharePersonal{}). Of the
+learners, \shareGuest{} used guest links, \sharePublic{} webmail accounts, \shareOrg{} organisation accounts and
+\shareEdu{} education accounts. This one sample is used throughout.
+
+Other events (submissions with correctness, LLM grades, retries, skips, answer changes, video progress, media, tutor
+questions, pulse checks, role-play turns) were linked to the view during which they occurred, that is, to the next view
+exit of the same attempt; \linkedPct{} of these events (\linkedEvents{}) were linked.
+
+\paragraph{Content features from the production database.}
+The production database records every engine round with the item as shown, its modality, and whether it was authored
+or generated. Telemetry sessions and production attempts share a pseudonymous attempt identifier, so each view is joined
+exactly: attempt, then curriculum, then the generations of its subsections, then their rounds and the activity delivered
+in each round. Within a subsection the view's position equals the round order, so a view is matched to the round of the
+same curriculum and position that was delivered most recently before the view was left. From \prodFirstDate{}, when the
+production rounds start, \matchViewPct{} of views were matched (\matchSittingPct{} of sittings have at least one matched
+view); views at which the sitting ended were matched slightly less often (\matchEndPct{}) than other views
+(\matchNonEndPct{}), so we test the content features also on matched views only. As a check, the logged dwell agrees with
+the dwell the production record stores for the same activity (Spearman $\rho = \dwellRho{}$).
+Each matched round also carries the item as shown. From its learner-visible text (statement, pre- and post-text,
+question, scenario, instruction, option and item labels, diagram node labels; never answer keys, rationales or
+evaluation criteria) we derive a small \emph{item-text} family, known at display time: words, sentences, a
+language-independent readability index (LIX: words per sentence plus the percentage of words longer than six letters),
+the number of interactive elements, and the length of the instruction. Text was available for \textMatchPct{} of views in
+the production window. We test this family as an addition to the main models (Section~\ref{sec:rq2}), together with a
+\nSvd{}-dimensional truncated-SVD embedding of character $n$-gram TF--IDF vectors fitted on the training fold's item texts
+only, and a control in which the embedding rows are shuffled across views.
+
+\subsection{Sittings, hazard outcome and leave types}
+A lesson attempt is not a sitting: an attempt can stay open for weeks. We define a \emph{sitting} as a run of views of one
+learner on one lesson with no gap longer than \gapMin{} minutes (sensitivity: ten and sixty minutes); a restart of the
+lesson within that window continues the sitting. Time is the view number within the sitting. The hazard outcome of view
+$k$ is one if no further view of that learner and lesson follows within \gapMin{} minutes, so that $k$ is the last view of
+the sitting. Every sitting end is classified as:
+\emph{completed} (a lesson-completion event of the same learner and lesson between the sitting start and \gapMin{} minutes
+after its last view); \emph{paused} (not completed, and the learner later views the same lesson again);
+\emph{abandoned} (neither, with at least \followDays{} days of follow-up before the export end); or \emph{censored}
+(neither, with less follow-up). Abandonment is thus defined per lesson: a learner who leaves one lesson and works on
+another is counted as having abandoned the first, and we report how often that happens. Because the follow-up varies
+between \followDays{} days and the export end, we also report a fixed window in which a return after \followDays{} days
+counts as abandonment. Through the shared attempt identifier, the completion label can be checked against the outcome the production database
+records for each attempt: on the \valN{} closed attempts (\valOpen{} were still open), it agreed in \valAgree{} of cases
+(recall \valRecall{}, precision \valPrecision{}).
+
+\subsection{Two prediction moments and features}
+An early-warning system has to predict before the learner leaves. We therefore evaluate every model at two moments.
+\emph{When a view is shown}, the model knows the position, the content about to be shown, the context, and everything
+that happened in the earlier views of the sitting. \emph{When a view is left}, it also knows that view's own interaction
+(dwell, submissions, grades, video progress). The second moment is the usual design in log-based studies, but the last
+logged record of a sitting is partly produced by the act of leaving (no submission, a long wall time), so its extra
+accuracy is partly detection rather than prediction \cite{kaufman2012}.
+Features fall into five families (\nFeatDisplay{} columns when shown, \nFeatExit{} when left):
+\emph{position} (view number in the sitting, position within the subsection, subsections started, revisit of the same
+position, restart of the lesson, view number in the attempt, earlier sittings on the lesson, try number);
+\emph{earlier views} (dwell, wall time, generation wait, focus ratio, submissions, correct and wrong answers, pending open
+answers, skips, retries, answer changes, video share, tutor questions and role-play turns of the previous view; cumulative
+counts, running accuracy, wrong-answer streak, elapsed minutes and dwell trend over the sitting);
+\emph{content} (logged modality of the view; from the production match the fine modality, authored versus generated, item
+length in characters, number of options and embedded media; lesson-level authored share, number of subsections, language
+and lesson type);
+\emph{context} (account class, device, country group, lesson class, hour and weekday); and
+\emph{current view} (the view's own interaction, only when the view is left). Tab-visibility events exist only as session
+totals and were not used. The enrolment source was dropped after we found that it is recorded by completion events,
+which would leak the outcome.
+
+\subsection{Models}
+All models output the hazard of view $k$. \textbf{Position only} is a life table: the training-fold share of views at
+position $k$ that end the sitting. \textbf{Logistic hazard} is an L2-regularised logistic regression with position dummies
+and standardised features. \textbf{Grouped-time PH} is the Prentice--Gloeckler model \cite{prentice1978grouped}, a
+complementary log-log GLM with position strata and a light ridge penalty, the discrete-time form of the Cox model.
+\textbf{Gradient-boosted} hazard uses histogram gradient boosting (\hpTrees{} trees of at most \hpLeaves{} leaves, learning rate \hpLR{})
+and \textbf{random forest} hazard \hpTrees{} trees with at least \hpMinLeaf{} rows per leaf; both average three seeds. The
+\textbf{GRU sequence} model reads the sitting's feature sequence through a linear layer and a one-layer GRU
+(\gruUnits{} units) and outputs a hazard at every step; it is trained with masked binary cross-entropy and Adam, early-stopped on a
+learner-grouped fifth of the training learners, and averaged over three seeds. Hyper-parameters were fixed before
+evaluation; the analysis plan was written before any model was fitted.
+
+\subsection{Evaluation}
+\emph{Learner-grouped cross-validation}: \nFolds{} folds with no learner in both training and test (fold seed
+\seedFold{}). \emph{Temporal split}: models are trained on sittings that start before \cutDate{} (the date by which
+\temporalQ{} of views had occurred; \nTrainSit{} sittings) and tested on later sittings (\nTestSit{} sittings, \nTestLearners{}
+learners, of whom \nTestUnseen{} never appear in training). The primary metric is the ROC AUC of the per-view hazard.
+We also report the AUC for ``the sitting ends within the next three (five) views'', the Brier score, the integrated
+Brier score over one to ten views ahead (from the hazard at view $k$ held constant, the same rule for every model)
+\cite{graf1999}, and calibration intercept and slope \cite{vancalster2019}. Confidence intervals and differences between
+models come from \nBoot{} bootstrap resamples of learners.
+
+For drivers, we permute each feature family jointly in the test folds of the gradient-boosted model (five repeats) and
+record the loss in AUC \cite{fisher2019}, separately for the first three views of a sitting and for later views; we refit
+the model with one family only and without each family; and we use SHAP values \cite{lundberg2017} from a full-sample fit
+for the direction of single features. For leave types, we fit cause-specific hazards \cite{prentice1978competing} for
+abandonment and for pausing (sittings with a censored end removed), and, at the sitting end, a classifier of returned
+versus abandoned ends using the last view and a sitting summary. For the abandonment hazard we add a decision view:
+the net benefit of flagging views above a threshold against flagging every view or none \cite{vickers2006}, and the
+share of abandonments caught and the precision when the five, ten or twenty percent of views with the highest predicted
+hazard are flagged.
+
+\subsection{Ethics}
+The data are pseudonymous platform telemetry used under the platform's research clause; no new data were collected,
+identifiers were hashed before analysis, study participants were excluded, and no learner text is quoted. Results are
+reported in aggregate only. The analysis code and the de-identified person-period table (hashed identifiers, no text)
+will be released with the paper; the raw telemetry and the item texts cannot be.

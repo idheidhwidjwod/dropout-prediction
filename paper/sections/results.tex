@@ -1,0 +1,238 @@
+\section{Results}
+\label{sec:results}
+
+Sittings are short: the median sitting has \medViews{} views and \singleViewPct{} end after the first view. The hazard is
+\hazOne{} at the first view, \hazTwo{} at the second and \hazThree{} at the third, and settles near \hazTenPlus{} from the
+tenth view on (Figure~\ref{fig:hazard}, left); over all views it is \baseHazard{}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/hazard_endtypes.pdf}
+  \caption{Left: share of views that end the sitting, by view number (observed, and the mean out-of-fold hazard of the
+  gradient-boosted model at the moment the view is shown). Right: how sittings of each length end. Short sittings end
+  mostly in abandonment or a pause; completion dominates only in long sittings.}
+  \Description{Two panels. Left: a line chart with view number from one to twenty on the x axis and the share of views
+  that end the sitting from zero to 0.3 on the y axis; the observed line starts near 0.24 at view one, falls to about 0.11
+  by view three and stays between about 0.04 and 0.08 afterwards; the dashed model line follows it closely. Right: stacked
+  bars for sittings with one to ten or more views; each bar splits the ends into completed, paused, abandoned and
+  censored shares from zero to one; the completed share rises from under 0.1 for one-view sittings to about half for
+  sittings of nine views.}
+  \label{fig:hazard}
+\end{figure*}
+
+\subsection{RQ1: How well can leaving be predicted, and when?}
+Table~\ref{tab:models} and Figure~\ref{fig:auc} compare the six models. \textbf{When the view is shown}, the two tree
+ensembles discriminate best: random forest AUC \aucDispRF{} (\ciLevel{} CI \aucDispRFlo{}--\aucDispRFhi{}) and gradient-boosted
+\aucDispGB{} (\aucDispGBlo{}--\aucDispGBhi{}), against \aucDispPos{} for position only. The random forest and the
+gradient-boosted model do not differ reliably (difference \dDispRFGB{}, CI \dDispRFGBlo{} to \dDispRFGBhi{}). Both are
+better than the logistic hazard (gradient-boosted minus logistic \dDispGBLog{}, CI \dDispGBLoglo{} to \dDispGBLoghi{}),
+and the grouped-time proportional-hazards model is slightly worse than the logistic one (\dDispPHLog{}, CI \dDispPHLoglo{}
+to \dDispPHLoghi{}). Both linear models are main-effects models with position dummies, so part of the gap measures
+interactions that the trees can represent, not the link function. The GRU sequence model, which reads the whole sitting, is no better than the gradient-boosted model
+(\dDispGRUGB{}, CI \dDispGRUGBlo{} to \dDispGRUGBhi{}), and on the temporal split it is worse (\dTempDispGRUGB{}, CI
+\dTempDispGRUGBlo{} to \dTempDispGRUGBhi{}). Fold-wise AUCs of the gradient-boosted model range from
+\foldMinDispGB{} to \foldMaxDispGB{}.
+
+The ranking holds over time. Trained on sittings before \cutDate{} and tested on later ones, the random forest reaches
+\aucTempDispRF{}, the gradient-boosted model \aucTempDispGB{}, the GRU \aucTempDispGRU{}, the logistic hazard
+\aucTempDispLog{} and position only \aucTempDispPos{}; on the \nTestUnseen{} test learners never seen in training the
+values are \aucUnseenDispRF{}, \aucUnseenDispGB{}, \aucUnseenDispGRU{}, \aucUnseenDispLog{} and \aucUnseenDispPos{}.
+
+Discrimination is lower further ahead and within the first views. For ``the sitting ends within the next three views''
+the random forest reaches \aucHthreeDispRF{} and within five views \aucHfiveDispRF{}. Within the first three views of a
+sitting, the gradient-boosted model reaches \aucEarlyDispGB{} (position only \aucEarlyDispPos{}); from the fourth view on,
+\aucLateDispGB{} (position only \aucLateDispPos{}). The probabilistic scores tell the same story with small margins:
+Brier \brierDispRF{} for the random forest and \brierDispGB{} for gradient boosting versus \brierDispPos{} for position
+only; integrated Brier over one to ten views ahead \ibsDispRF{}, \ibsDispGB{} and \ibsDispPos{}. Calibration
+slopes are near one for the gradient-boosted model and the GRU (\calSlopeDispGB{} and \calSlopeDispGRU{}), above one for
+the random forest (\calSlopeDispRF{}: its extreme predictions are too cautious) and well below one for the two linear
+models (\calSlopeDispLog{} for the logistic and \calSlopeDispPH{} for the grouped-time PH hazard: over-confident extreme
+predictions; Figure~\ref{fig:reliability}).
+
+\textbf{When the view is left}, every learned model gains: gradient boosting rises to \aucExitGB{} (\gainExitGB{}),
+the random forest to \aucExitRF{} (\gainExitRF{}) and the logistic hazard to \aucExitLog{} (\gainExitLog{}). The current
+view's own interaction alone, without position, history, content or context, reaches \ablOnlyNow{}
+(\ablOnlyNowEarly{} within the first three views), well above position alone and within reach of the full model when the
+view is shown.
+
+\begin{table}[t]
+\caption{Hazard models when the view is shown (learner-grouped cross-validation, \nViews{} views). AUC with \ciLevel{}
+learner-bootstrap CI; AUC for ending within three and five views; AUC in views one to three and from view four;
+Brier score, integrated Brier score (IBS) over one to ten views, calibration slope.}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Model & AUC & CI & $h{=}\hThree$ & $h{=}\hFive$ & Early & Late & Brier & IBS & Slope\\
+\midrule
+Position only & \aucDispPos & \aucDispPoslo--\aucDispPoshi & \aucHthreeDispPos & \aucHfiveDispPos & \aucEarlyDispPos & \aucLateDispPos & \brierDispPos & \ibsDispPos & \calSlopeDispPos\\
+Logistic & \aucDispLog & \aucDispLoglo--\aucDispLoghi & \aucHthreeDispLog & \aucHfiveDispLog & \aucEarlyDispLog & \aucLateDispLog & \brierDispLog & \ibsDispLog & \calSlopeDispLog\\
+Grouped PH & \aucDispPH & \aucDispPHlo--\aucDispPHhi & \aucHthreeDispPH & \aucHfiveDispPH & \aucEarlyDispPH & \aucLateDispPH & \brierDispPH & \ibsDispPH & \calSlopeDispPH\\
+Gradient-b. & \aucDispGB & \aucDispGBlo--\aucDispGBhi & \aucHthreeDispGB & \aucHfiveDispGB & \aucEarlyDispGB & \aucLateDispGB & \brierDispGB & \ibsDispGB & \calSlopeDispGB\\
+Random forest & \aucDispRF & \aucDispRFlo--\aucDispRFhi & \aucHthreeDispRF & \aucHfiveDispRF & \aucEarlyDispRF & \aucLateDispRF & \brierDispRF & \ibsDispRF & \calSlopeDispRF\\
+GRU & \aucDispGRU & \aucDispGRUlo--\aucDispGRUhi & \aucHthreeDispGRU & \aucHfiveDispGRU & \aucEarlyDispGRU & \aucLateDispGRU & \brierDispGRU & \ibsDispGRU & \calSlopeDispGRU\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/auc_models.pdf}
+  \caption{Discrimination of the six hazard models when the view is shown (left) and when it is left (right).
+  Filled markers: learner-grouped cross-validation; open markers: temporal split. Bars are \ciLevel{} learner-bootstrap
+  intervals; the dotted line marks position only under cross-validation.}
+  \Description{Two dot plots with ROC AUC from 0.625 to 0.8 on the x axis and six models on the y axis (position only,
+  logistic hazard, grouped-time PH, gradient-boosted, random forest, GRU sequence). Left panel, view shown: position only
+  near 0.65, the two linear models near 0.69 to 0.72, the GRU near 0.74, gradient-boosted and random forest near 0.76.
+  Right panel, view left: the linear models move to about 0.72 to 0.75 and the tree models to about 0.78 to 0.79, while
+  position only stays near 0.65. Temporal-split markers lie close to the cross-validation markers.}
+  \label{fig:auc}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{figures/reliability.pdf}
+  \caption{Reliability by decile of predicted hazard when the view is shown (cross-validation).}
+  \Description{A reliability plot with mean predicted hazard per decile on the x axis and observed share ending on the y
+  axis, both from zero to 0.6, with a dotted diagonal. Points of position only, logistic hazard, gradient-boosted and GRU
+  models lie close to the diagonal up to about 0.4; the highest decile of the gradient-boosted model lies slightly below
+  the diagonal.}
+  \label{fig:reliability}
+\end{figure}
+
+\subsection{RQ2: What drives leaving, and which signals are early?}
+\label{sec:rq2}
+Figure~\ref{fig:importance} shows the loss in AUC when a feature family is permuted. When the view is shown,
+\emph{position} carries the most information (\permPosAll{}), followed by \emph{content} (\permContAll{}) and the
+\emph{earlier views} (\permHistAll{}); permuting \emph{context} costs \permCtxAll{}. The ablations agree: position alone
+reaches \ablOnlyPos{}, the earlier views alone \ablOnlyHist{}, content alone \ablOnlyCont{} and context alone
+\ablOnlyCtx{}; removing context from the full model changes the AUC by \ablWithoutCtxDelta{}, so once position and
+behaviour are known, account class, device, country and time of day add no measurable discrimination.
+
+The signals change with time in the sitting. In the first three views the earlier-view family matters more
+(\permHistEarly{} versus \permHistLate{} later), and content less (\permContEarly{} versus \permContLate{}). From the fourth
+view on, content is the strongest family. In the model scored when the view is left, the current view outweighs every other family of that model (\permNowAll{}, against \permPosAllExit{} for position and \permContAllExit{} for content; \permNowEarly{} in the first three views).
+
+The directions, read from SHAP values and observed hazards, are consistent. Views deep in a subsection end the sitting
+more often (\hazCiHigh{} at position eight or later versus \hazCiLow{} at positions one and two): learners stop at the end
+of a block. Revisits of the same position end it more often (\hazRevisit{} versus \hazNoRevisit{}), and so do later tries
+of the same lesson (\hazRepeatTry{} versus \hazFirstTry{} on the first try). After a view with a submission the hazard is
+\hazPrevSubmit{}, after a view without one \hazPrevNoSubmit{}. Text views end sittings more often than other modalities
+(\hazText{} versus \hazNotText{}), lessons other than the authored catalogue type more often (\hazNotPremade{} versus
+\hazPremade{}), and among matched views short items more often than long ones (\hazShortItem{} versus \hazLongItem{};
+views without a matched engine round \hazUnmatched{}). A longer generation wait on the previous view goes with a lower
+hazard (\hazPrevBusy{} after waits over five seconds versus \hazPrevNoBusy{}), likely because waits occur on generated
+activities that engaged learners reach.
+
+How much of the content signal is item-level? Removing only the item-level content joined from the production record
+(fine modality, authored flag, item length, options, media) changes the AUC by \ablWithoutItemDelta{}, because the logged
+modality and the lesson-level content carry most of the same information. Restricted to matched views, where match status
+cannot carry information, the full model reaches \ablMatchedAll{} and the model without any content \ablMatchedNoCont{}
+(difference \ablMatchedContDelta{}). Why are end views matched less often? Within the production window, end views are
+matched in \matchWinEnd{} of cases and other views in \matchWinNonEnd{}; the unmatched views concentrate in views whose
+logged modality is none of the engine's (\matchWinOther{} matched: lesson introductions, summaries and transitions) and
+in first views (\matchWinFirst{} against \matchWinLater{} later). These are screens that are not engine rounds and are
+natural stopping points (hazard \hazWinUnmatched{} against \hazWinMatched{} for matched views), so match status marks
+a kind of view rather than the act of leaving, and the matched-only comparison above is the clean one.
+
+Does the wording of the item add to this? Adding the item-text family to the gradient-boosted model gives an AUC of
+\aucTxText{} against \aucTxBase{} without it (difference \dTxTextBase{}, CI \dTxTextBaselo{} to \dTxTextBasehi{});
+adding the text embedding as well gives \aucTxSvd{} (\dTxSvdBase{}, CI \dTxSvdBaselo{} to \dTxSvdBasehi{}), and the
+shuffled embedding \aucTxShuf{}, so the embedding is no better than its own control (\dTxSvdShuf{}, CI \dTxSvdShuflo{} to
+\dTxSvdShufhi{}). On matched views only, the text family changes the AUC by \dTxMTextBase{} (CI \dTxMTextBaselo{} to
+\dTxMTextBasehi{}). Permuting the text family in that model costs \permTxtAll{} (\permTxtEarly{} in the first three views,
+\permTxtLate{} later), against \permContInTxAll{} for the rest of the content family. Descriptively, views whose item has
+more than \textWordsCutHigh{} words end sittings less often (\hazWordsHigh{}) than shorter items (\hazWordsLow{}), and
+items in the hardest readability tercile end them more often (\hazLixHigh{} versus \hazLixLow{}), but these contrasts
+are already carried by item length and modality. There is no evidence that the wording of a generated item, beyond its
+length and modality, predicts leaving.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/importance.pdf}
+  \caption{Loss in AUC of the gradient-boosted model when each feature family is permuted, in views one to three and
+  from view four on (bars: mean over folds and repeats; lines: range of fold means). *Current-view family from the model
+  scored when the view is left; all other bars from the model scored when the view is shown.}
+  \Description{Horizontal bar chart with five feature families on the y axis and AUC drop from about minus 0.01 to 0.22
+  on the x axis, two bars per family. Position: about 0.13 early and 0.09 late. Earlier views: about 0.08 early and 0.03 late. Content: about 0.04 early and 0.09 late. Context: near zero for both. Current view: about 0.17 early and 0.08 late.}
+  \label{fig:importance}
+\end{figure}
+
+\subsection{RQ3: Is leaving abandonment or a pause?}
+Of the \nSittings{} sitting ends, \nPaused{} were followed by a return to the same lesson, \nAbandoned{} were not, with at
+least \followDays{} days of follow-up, \nCompleted{} were completions and \nCensored{} had too little follow-up to tell.
+Among the \nUncensored{} classifiable ends, \pctPaused{} were pauses, \pctAbandoned{} abandonment and \pctCompleted{}
+completion; \pctNonCompReturn{} of the ends that were not completions were followed by a return. A label that treats
+every non-completed sitting end as dropout would thus be wrong more often than right.
+Returns are spread over hours and days (Figure~\ref{fig:return}): the median delay is \retMedianH{} hours (quartiles
+\retQlowH{} and \retQhighH{} hours), \retTwoH{} return within two hours, \retDay{} within a day and \retWeek{} after more
+than a week. In \retNewAttempt{} of returns the learner starts a new attempt rather than resuming the old one, so an
+attempt-level label would also count many pauses as abandonment. More than a third of pauses (\pausedThenCompleted{}) are
+followed by a completion later. Only \retOverFortnight{} of returns come after \followDays{} days, so a fixed
+\followDays{}-day window changes little: \fixPaused{} pauses, \fixAbandoned{} abandonment, \fixCompleted{} completion,
+and \fixNonCompReturn{} of non-completed ends still return. Abandonment is lesson-level: after \abThenOtherLesson{} of
+abandoned ends the learner is seen again on another lesson.
+
+\begin{figure}[b]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{figures/return_delay.pdf}
+  \caption{Time to return after a paused sitting (cumulative share, log scale); reference lines at one hour, one day and
+  one week.}
+  \Description{A cumulative step curve with hours until return on a logarithmic x axis from about half an hour to about
+  \figRetMaxH{} hours and the cumulative share of returns from zero to one on the y axis. The curve reaches about 0.25 at two hours, about 0.64 at one day and about 0.93 at one week.}
+  \label{fig:return}
+\end{figure}
+
+The two kinds of leaving differ. Abandoned sittings are shorter (median \medViewsAb{} views versus \medViewsPa{};
+$p~\pViews$) and lighter (median engaged time \medEngAb{} versus \medEngPa{} minutes; $p~\pEngaged$), more often a
+single view (\singleAb{} versus \singlePa{}; $p~\pSingle$), more often by guests (\guestAb{} versus \guestPa{};
+$p~\pGuest$) and more often in public try-out samples (\sampleAb{} versus \samplePa{}; $p~\pPublicsample$). There is no
+evidence of a difference in having an earlier sitting on the lesson (\priorAb{} versus \priorPa{}; $p~\pPrior$). These
+tests ignore learner clustering; learner-clustered bootstrap intervals of the differences tell the same story
+(\ctrViewsLo{} to \ctrViewsHi{} views, \ctrEngagedLo{} to \ctrEngagedHi{} minutes, \ctrSingleLo{} to \ctrSingleHi{},
+\ctrGuestLo{} to \ctrGuestHi{} and \ctrSampleLo{} to \ctrSampleHi{} percentage points; earlier sitting \ctrPriorLo{} to
+\ctrPriorHi{} points).
+
+Cause-specific hazards make the difference measurable. Abandonment is the more predictable cause: the random forest
+reaches \aucAbRF{} (\aucAbRFlo{}--\aucAbRFhi{}) against \aucAbPos{} for position only, since abandonment concentrates in
+the first views. Pausing is harder: \aucPaRF{} (\aucPaRFlo{}--\aucPaRFhi{}) against \aucPaPos{}. At the moment the
+sitting has ended, telling a coming return from abandonment is possible only to a modest degree: on \rvN{} ends of \rvLearners{} learners the
+gradient-boosted classifier reaches \rvGB{} (\rvGBlo{}--\rvGBhi{}), the logistic one \rvLR{}, and position only \rvPos{}
+(\rvPoslo{}--\rvPoshi{}).
+
+\paragraph{What a flag would do.}
+Figure~\ref{fig:decision} turns the abandonment hazard into decisions. Abandonment is rare at the view level
+(\decPrev{} of the \decNViews{} classifiable views), so a flag has to be selective. Flagging the ten percent of views with
+the highest predicted hazard from the random forest catches \decRfTenRecall{} of abandonments at a precision of
+\decRfTenPrec{}, a lift of \decRfTenLift{} over the base rate; position only catches \decPosTenRecall{} at
+\decPosTenPrec{}. Of the flagged views, \decRfTenCont{} are followed by another view and \decRfTenPaused{} end in a
+pause; \decRfTenFirst{} are the first view of a sitting. Flagging twenty percent catches \decRfTwentyRecall{} at
+\decRfTwentyPrec{}. The abandonment events themselves are \abFirstView{} first views, \abGuest{} by guests and
+\abSample{} on try-out samples, so the model is not reducible to flagging newcomers, although it flags them most. In decision-curve terms the model has a positive net benefit over flagging nobody up to a threshold
+of about \decPositiveUntil{} and beats flagging everybody at every threshold, but the benefit is small in absolute terms:
+at the ten-percent operating point a flag is right about once in eight. Whatever is tied to it must be cheap for the
+learner who would have continued.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/decision.pdf}
+  \caption{Decision view of the abandonment hazard when the view is shown (cross-validated predictions). Left: net
+  benefit per view by threshold, for the random forest, position only, flagging every view and flagging none. Right:
+  share of abandonments caught (solid) and precision of the flag (dotted) when the views with the highest predicted
+  hazard are flagged, by share of views flagged.}
+  \Description{Two panels. Left: net benefit from minus 0.01 to 0.03 on the y axis against the threshold from 0.02 to 0.3
+  on the x axis; the random forest curve starts near 0.017 and falls to zero by about 0.27, the position-only curve lies
+  just below it and reaches zero earlier, and the flag-every-view line drops below zero before a threshold of 0.04.
+  Right: share from zero to one against the share of views flagged from zero to 0.5; the random forest catches about
+  0.43 of abandonments at 0.1 flagged and about 0.63 at 0.2, slightly above position only; precision falls from about
+  0.2 to below 0.1 along the same range.}
+  \label{fig:decision}
+\end{figure*}
+
+\paragraph{Sensitivity.}
+With a ten-minute gap the data hold \nSitTen{} sittings and the random forest and gradient-boosted AUCs are \aucGapTenRF{}
+and \aucGapTenGB{} (position only \aucGapTenPos{}); with sixty minutes, \nSitSixty{} sittings and \aucGapSixtyRF{} and
+\aucGapSixtyGB{} (position only \aucGapSixtyPos{}). With a seven-day follow-up, \fSevenAbandoned{} ends count as
+abandoned (\fSevenAbandonPct{} of classifiable ends); counting all censored ends as abandoned raises the abandoned
+share to \sensAbandonPct{}, with pauses still at \sensPausedPct{}.

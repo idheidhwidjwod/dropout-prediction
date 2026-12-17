@@ -1,0 +1,44 @@
+\section{Introduction}
+\label{sec:intro}
+
+On a generative learning platform no two learners see the same lesson. An engine decides what comes next (an
+explanation, a diagram, a question, a short role play) and a language model writes it on the spot. Each step is a
+decision point: the platform could shorten a block, switch modality, or offer a break, if it knew that the learner was
+about to leave. Dropout prediction is a classic problem of learning at scale \cite{kloft2014,gardner2018umuai}, but it
+has mostly been studied in weekly MOOC logs, with ``dropout'' defined at the course level \cite{whitehill2017,feng2019}.
+Within a generated lesson the question is finer: at which view does a learner leave, and does leaving mean quitting?
+
+Two problems make the naive answer misleading. The first is \emph{when} the prediction is made. Log-based studies
+typically describe a view after it has ended, but the last record of a session is partly produced by leaving (no
+submission, a long idle time), so a model scored at that moment partly detects the exit rather than forecasting it
+\cite{kaufman2012}. An early-warning system must predict when the view is shown. The second is the \emph{label}. A
+session that ends is not necessarily abandoned: learners stop and come back, often in a new attempt. If most stops are
+pauses, a dropout model trained on session ends optimises the wrong target, and interventions aimed at it would
+interrupt learners who were going to return anyway.
+
+We study both problems on the cleaned production telemetry of a generative lesson platform (Ariadne, a pseudonym):
+\nViews{} content views in \nSittings{} sittings (runs of views of one learner on one lesson without a long gap) of \nLearners{} learners and \nLessons{} lessons from \dateFirst{} to \dateLast{},
+linked to the production record of what each view showed. We compare six discrete-time hazard models, from a
+position-only life table to a GRU over the view sequence, under learner-grouped cross-validation and a temporal split, at
+two prediction moments. We ask:
+\rqs{RQ1: How well can the end of a sitting be predicted at each view, and how much depends on when the prediction is
+made?}
+\rqs{RQ2: Which signals drive leaving (interaction, content, position, context), and which are available early?}
+\rqs{RQ3: Is leaving abandonment or a pause before returning, and can the two be told apart?}
+
+\paragraph{Key insights.}
+\begin{itemize}
+\item Leaving is usually not dropping out: \pctNonCompReturn{} of non-completed sitting ends are followed by a return,
+mostly in a new attempt, so session-level and attempt-level dropout labels mostly measure pauses.
+\item Abandonment is discriminable in advance (AUC \aucAbRF{}); pauses barely go beyond position. But abandonment is
+rare per view: a selective flag catches \decRfTenRecall{} of abandonments at \decRfTenPrec{} precision, which justifies
+cheap adaptations rather than interruptions.
+\item Scoring when the view is left adds \gainExitGB{} AUC over scoring when it is shown; the current view alone reaches
+\ablOnlyNow{}, a reminder that end-of-session ``prediction'' is partly detection.
+\item Scored when the view is shown, tree-ensemble hazards discriminate leaving moderately well (AUC \aucDispRF{} and
+\aucDispGB{} against \aucDispPos{} for position alone), hold over time and beat main-effects linear hazards; there is no
+evidence that a GRU sequence model improves on them.
+\item Position within the subsection, earlier-view behaviour and content carry the signal; account class, device,
+country and the wording of the item add no measurable discrimination. Earlier-view behaviour matters most in the first
+views, content later.
+\end{itemize}

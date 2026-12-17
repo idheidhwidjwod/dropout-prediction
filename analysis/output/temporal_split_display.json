@@ -1,0 +1,10 @@
+{
+ "cut": "2026-10-01 14:59:32.996000+00:00",
+ "n_train_rows": 12261,
+ "n_test_rows": 5175,
+ "n_train_sittings": 1181,
+ "n_test_sittings": 399,
+ "n_test_learners": 148,
+ "n_test_learners_unseen": 110,
+ "n_features": 89
+}

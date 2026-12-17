@@ -1,0 +1,248 @@
+{
+ "_info": {
+  "n_dev_rows": 13283,
+  "n_dev_learners": 428,
+  "n_dev_ends": 1242,
+  "tuned": {
+   "learning_rate": 0.02,
+   "max_iter": 300,
+   "max_leaf_nodes": 10,
+   "min_samples_leaf": 40,
+   "l2_regularization": 10,
+   "max_features": 0.5
+  },
+  "tuned_b": {
+   "learning_rate": 0.02,
+   "max_iter": 300,
+   "max_leaf_nodes": 10,
+   "min_samples_leaf": 40,
+   "l2_regularization": 10,
+   "max_features": 0.5
+  }
+ },
+ "c00_paper": {
+  "dev_auc": 0.7423070143729268,
+  "fold_auc_mean": 0.7359632398010263,
+  "fold_auc_sd": 0.014424117333618765,
+  "spec": [
+   [
+    ""
+   ],
+   "draft"
+  ]
+ },
+ "c01_mom": {
+  "dev_auc": 0.7506593481396961,
+  "fold_auc_mean": 0.7454976433024676,
+  "fold_auc_sd": 0.011664464728247163,
+  "spec": [
+   [
+    "mom"
+   ],
+   "draft"
+  ]
+ },
+ "c02_mom_tuned": {
+  "dev_auc": 0.7627249744264797,
+  "fold_auc_mean": 0.7594118941131878,
+  "fold_auc_sd": 0.015703411461122536,
+  "spec": [
+   [
+    "mom"
+   ],
+   "tuned"
+  ]
+ },
+ "c02s_mom_tuned_1seed": {
+  "dev_auc": 0.7620804708978087,
+  "fold_auc_mean": 0.7588207789733672,
+  "fold_auc_sd": 0.01578851732123208,
+  "spec": [
+   [
+    "mom"
+   ],
+   "tuned_1s"
+  ]
+ },
+ "c03_mom_gap": {
+  "dev_auc": 0.761711996893063,
+  "fold_auc_mean": 0.758245950162812,
+  "fold_auc_sd": 0.016240015324566384,
+  "spec": [
+   [
+    "mom",
+    "gap"
+   ],
+   "tuned"
+  ]
+ },
+ "c04_mom_drop": {
+  "dev_auc": 0.7613072137721614,
+  "fold_auc_mean": 0.7586892864207992,
+  "fold_auc_sd": 0.013579668343743342,
+  "spec": [
+   [
+    "mom",
+    "drop"
+   ],
+   "tuned"
+  ]
+ },
+ "c05_mom_txt": {
+  "dev_auc": 0.7645330413625694,
+  "fold_auc_mean": 0.7614722938552344,
+  "fold_auc_sd": 0.015557055648724413,
+  "spec": [
+   [
+    "mom",
+    "txt"
+   ],
+   "tuned"
+  ]
+ },
+ "c06_all": {
+  "dev_auc": 0.7633941521059088,
+  "fold_auc_mean": 0.7609494013235703,
+  "fold_auc_sd": 0.014730696483437864,
+  "spec": [
+   [
+    "mom",
+    "gap",
+    "drop",
+    "txt"
+   ],
+   "tuned"
+  ]
+ },
+ "c07_all_tuned_b": {
+  "dev_auc": 0.7633941521059088,
+  "fold_auc_mean": 0.7609494013235703,
+  "fold_auc_sd": 0.014730696483437864,
+  "spec": [
+   [
+    "mom",
+    "gap",
+    "drop",
+    "txt"
+   ],
+   "tuned_b"
+  ]
+ },
+ "c08_all_rf": {
+  "dev_auc": 0.7597757447347435,
+  "fold_auc_mean": 0.7568495172773935,
+  "fold_auc_sd": 0.011255911130672347,
+  "spec": [
+   [
+    "mom",
+    "gap",
+    "drop",
+    "txt"
+   ],
+   "rf"
+  ]
+ },
+ "c09_all_rf_deep": {
+  "dev_auc": 0.7544165726842307,
+  "fold_auc_mean": 0.7527011466467173,
+  "fold_auc_sd": 0.012600808113751178,
+  "spec": [
+   [
+    "mom",
+    "gap",
+    "drop",
+    "txt"
+   ],
+   "rf_deep"
+  ]
+ },
+ "c10_all_logit": {
+  "dev_auc": 0.7161202846795189,
+  "fold_auc_mean": 0.7152452998321109,
+  "fold_auc_sd": 0.03035338272886387,
+  "spec": [
+   [
+    "mom",
+    "gap",
+    "drop",
+    "txt"
+   ],
+   "logit"
+  ]
+ },
+ "b01_gb_rf": {
+  "dev_auc": 0.7622031061078085,
+  "fold_auc_mean": 0.7616324807528952,
+  "fold_auc_sd": 0.012686240483501329,
+  "spec": [
+   "c06_all",
+   "c08_all_rf"
+  ]
+ },
+ "b02_gb_rf_logit": {
+  "dev_auc": 0.7570807791575243,
+  "fold_auc_mean": 0.7566902144495735,
+  "fold_auc_sd": 0.014616139900591211,
+  "spec": [
+   "c06_all",
+   "c08_all_rf",
+   "c10_all_logit"
+  ]
+ },
+ "b03_gb_gbB_rf": {
+  "dev_auc": 0.7626865924141897,
+  "fold_auc_mean": 0.7621094587214234,
+  "fold_auc_sd": 0.013385596744219823,
+  "spec": [
+   "c06_all",
+   "c07_all_tuned_b",
+   "c08_all_rf"
+  ]
+ },
+ "c11_mom_txt_rf": {
+  "dev_auc": 0.7602489668618799,
+  "fold_auc_mean": 0.7569468738583478,
+  "fold_auc_sd": 0.012105669255141433,
+  "spec": [
+   [
+    "mom",
+    "txt"
+   ],
+   "rf"
+  ]
+ },
+ "c12_mom_txt_slow": {
+  "dev_auc": 0.7643771729468064,
+  "fold_auc_mean": 0.7609711054683188,
+  "fold_auc_sd": 0.015707015063394437,
+  "spec": [
+   [
+    "mom",
+    "txt"
+   ],
+   "slow"
+  ]
+ },
+ "c13_mom_gap_txt": {
+  "dev_auc": 0.7644745656313019,
+  "fold_auc_mean": 0.76128891055675,
+  "fold_auc_sd": 0.01645911751538156,
+  "spec": [
+   [
+    "mom",
+    "gap",
+    "txt"
+   ],
+   "tuned"
+  ]
+ },
+ "b04_txt_gb_rf": {
+  "dev_auc": 0.7625609815952233,
+  "fold_auc_mean": 0.7618502161763561,
+  "fold_auc_sd": 0.013585145716171025,
+  "spec": [
+   "c05_mom_txt",
+   "c11_mom_txt_rf"
+  ]
+ }
+}

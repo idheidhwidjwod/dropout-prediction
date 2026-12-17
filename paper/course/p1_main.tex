@@ -1,0 +1,85 @@
+% Package 1 (Christophe Charbonnel): does what the text says help?
+% Main-body part of the CS-433 course report. Drop in with \input{course/p1_main}.
+% Needs: booktabs; references in course/p1_refs.bib (add it to \bibliography{...}).
+% Every number comes from analysis/semantic_analysis/results/*.json (commit 9a3d04b).
+% Appendix: course/p1_appendix.tex (labels p1:app-*).
+
+\providecommand{\pci}[3]{$#1$\,[$#2$,\,$#3$]}
+
+\subsection{Does what the text says help?}
+\label{p1:main}
+
+The models above see \emph{that} a learner typed something and how long a view took, but not \emph{what} was written.
+We asked whether the words themselves add anything, for two kinds of text: the item the learner sees
+(14,117 distinct item texts, on 15,203 of the 17,436 views) and what the learner typed (2,180 views,
+2,157 distinct answers; 85 of the 1,580 sitting ends fall on a view with typed text).
+
+\textbf{Turning text into features.} We used two representations. (i) \emph{Embeddings}: each text is encoded once
+with Azure OpenAI \texttt{text-embedding-3-small} (1,536 numbers)~\cite{openai2024embeddings}, then either reduced by a
+PCA fitted on the training texts only (16 or 32 numbers) or turned into a single ``text risk score'' by a logistic
+regression on the whole vector, fitted out of fold so that no row scores itself. (ii) \emph{LLM ratings}: a 48-rating
+codebook (emotion, effort, giving up, understanding, self-image and form of the answer; difficulty, clarity, reading
+load, fun\dots{} of the item) was frozen before any call, and Gemini~4~Neon~\cite{gemini} rated every typed answer and
+every item (20,654 calls, temperature~0, replies forced into a JSON schema of integers). Following work that uses LLMs
+as annotators~\cite{gilardi2023}, we checked agreement with a second model (Gemini~3.5~Flash) on a pilot of
+200~answers and 200~items. Two rules fixed in advance removed a rating if the models disagreed (weighted
+$\kappa<0.40$~\cite{cohen1968}) or if one value covered more than 98\% of units; 20 of 48 ratings remained
+(Appendix~\ref{p1:app-llm}).
+
+\textbf{Baselines and test.} Every text block is \emph{added} to a strong existing baseline, never compared with a
+weak one: the paper's gradient-boosting (GB) and random-forest (RF) hazard models for drop-off, and WP2's logit and GB
+for the return after a stopped sitting. Item text is known when the view is shown, so it is added to the
+display-time model. A typed answer exists only once the view is over, so it is added to the exit-time model: against
+the display-time model, ``did not submit'' would leak the outcome. For drop-off we tried versions with learner-grouped
+5-fold cross-validation on sittings that start before the 70\% time cut, wrote the chosen version to a lock file, and
+tested it once on the later sittings (5,175 views, 399 ends). For the return, all settings were fixed before any
+result; WP2's cross-validation (1,023 ends, 406 learners) is the test and its later period a confirmation. Each
+result is a change in AUC with a 95\% learner-bootstrap interval (1,000 resamples), and the same block is also run with
+\emph{shuffled text}: identical columns, but text rows permuted across views. A block counts as a gain only if both
+models beat both the baseline and the shuffled control.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\caption{Adding text to strong baselines (later sittings for drop-off, cross-validation for the return).
+$\Delta$AUC versus the baseline with 95\% learner-bootstrap intervals. Base AUC (GB / second model): drop-off at
+display .758 / .758, at exit .778 / .774; ending within 3 views (``end in 3'') .636 / .661; return .745 / .730. No block passes.}
+\label{p1:tab-main}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Text block & Target & $\Delta$ GB & $\Delta$ RF / logit \\
+\midrule
+Item, embedding & drop, shown & \pci{-.006}{-.021}{+.009} & \pci{-.003}{-.010}{+.002} \\
+Item, LLM (7) & drop, shown & \pci{+.002}{-.006}{+.009} & \pci{-.000}{-.003}{+.003} \\
+Answer, emb. & drop, left & \pci{+.001}{-.010}{+.012} & \pci{+.002}{-.001}{+.005} \\
+Answer, LLM (13) & drop, left & \pci{+.003}{-.005}{+.012} & \pci{+.000}{-.003}{+.003} \\
+Typed/submitted & drop, left & \pci{+.006}{-.004}{+.016} & \pci{+.008}{+.002}{+.015} \\
+Answer, emb. & end in 3 & \pci{+.011}{+.001}{+.021}$^{a}$ & \pci{+.000}{-.004}{+.004} \\
+Answer, emb. & return & \pci{-.002}{-.009}{+.005} & \pci{+.004}{-.003}{+.012} \\
+Answer, LLM (13) & return & \pci{-.009}{-.018}{-.001} & \pci{+.001}{-.006}{+.009} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright
+Second model: RF for drop-off, WP2's logit for the return.
+$^{a}$The shuffled control gains $+.010$ of it.
+\end{table}
+
+\textbf{Results.} No text block passed (Table~\ref{p1:tab-main}). Where a gain appeared, the controls traced it
+to \emph{whether} a learner typed, not to \emph{what} they typed. In the exit-time RF, answer embedding plus effort
+(length, time to submit) gains $+.013$, but shuffled text gets $+.012$ of it. For the outcome ``the sitting ends
+within the next 3 views'', the GB gain of $+.011$ is matched by $+.010$ with shuffled text. The two typed/submitted flags
+help RF ($+.008$) but not GB, so they fail the two-model rule. The return task shows the same gap between
+association and prediction. Sittings that contain typed text are followed by a return 68\% of the time, against 45\%
+without, and in the full-sample logit the text blocks are significant (likelihood ratio $p<.01$). Out of fold,
+however, the text score ranks typed sittings worse than chance (AUC $0.44$), and no block improves the cross-validated
+AUC. The LLM ratings explain why meaning adds little. Learners type exercise answers, not feelings: emotion,
+self-image and giving-up signals were almost never present, and all 20 of those ratings were dropped. The 20 kept ratings (effort,
+correctness, form, item difficulty\dots) add nothing; on the small return task, boosting with many weak columns even
+loses AUC, as it did when we fed it random ratings in a plumbing test (Appendix~\ref{p1:app-llm}).
+
+So, across two representations, three outcomes, two timing bases and two models, what learners read and write adds no
+measurable signal beyond position and behaviour, with intervals of about $\pm0.01$ AUC. Full results, the versions we
+tried and the rating codebook are in Appendix~\ref{p1:app}.

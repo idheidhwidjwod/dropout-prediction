@@ -1,0 +1,24 @@
+# Data never enters this repository
+data/
+analysis/data/
+analysis/cache/
+analysis/output/*.csv*
+analysis/output/*.log
+*.csv
+*.csv.gz
+*.parquet
+*.jsonl
+*.pkl
+*.pt
+*.npy
+# Environment and builds
+.venv/
+analysis/.venv/
+build/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+# PDFs: only the figure sources are tracked
+*.pdf
+!paper/figures/*.pdf

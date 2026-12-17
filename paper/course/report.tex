@@ -1,0 +1,505 @@
+% Joint CS-433 course report (packages 1-3). Every number is a macro from course/report_macros.tex
+% (written by course/make_report_macros.py from aggregate result files of the research-share run).
+% Build, from paper/course/:  tectonic report.tex   (or latexmk -pdf report.tex; IEEEtran is part of TeX Live)
+\documentclass[10pt,conference,compsocconf]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{newunicodechar}
+\newunicodechar{–}{--}
+\newunicodechar{—}{---}
+\newunicodechar{’}{'}
+\usepackage{graphicx,booktabs,amsmath,url,xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+\input{report_macros}
+\newcommand{\gain}{\ensuremath{\Delta}}
+% Replace by the link to the final commit before submission (https://github.com/<org>/<repo>/tree/<hash>).
+\newcommand{\codeLink}{\textcolor{red}{[link to the final commit]}}
+
+\begin{document}
+\title{Leaving a Generated Lesson: Do Text, Return History and Learner Types Improve an Early-Warning Hazard Model?}
+\author{\IEEEauthorblockN{Tudor Kovacs, Christophe Charbonnel, C\'ecile Caen}
+\IEEEauthorblockA{CS-433 Machine Learning, ML4Science project, EPFL\\
+\{tudor.kovacs, christophe.charbonnel, cecile.caen\}@epfl.ch}}
+\maketitle
+
+\begin{abstract}
+On a generative-lesson platform, a hazard model scored when each view is shown predicts where a learner will leave
+(AUC \ladMThree{} for gradient boosting). We extend it in three directions, each added to a strong baseline under one
+protocol (learner-grouped cross-validation, temporal split, learner-bootstrap intervals). (1) What learners read and
+type, encoded by embeddings and by LLM ratings, adds no measurable signal: every apparent gain is matched by a
+shuffled-text control. (2) Whether a learner returns after stopping is predicted as well by an 11-feature logit as by
+110-feature boosting, with far better calibration, and depends mostly on who the learner is. (3) \nSignals{}
+psychology-based signals plus nested-CV tuning raise the hazard AUC to \finalAuc{} (\finalGain), and a latent class
+logit finds two learner types: \lcBshare{} of learners stop \lcBorPoint{} times more readily, and not at section
+boundaries. We turn these results into concrete actions for the platform.
+\end{abstract}
+
+\section{Introduction}
+Ariadne (a pseudonym) assembles each lesson view by view with a language model, so it could adapt the next view if it
+knew that a learner was about to leave. Our starting point is the pipeline of an ongoing research paper on this
+platform (``the paper'' below), which models leaving as a discrete-time hazard \cite{singer1993} scored \emph{when a
+view is shown}: six models are compared, tree ensembles reach AUC
+\aucDispRF{} against \aucDispPos{} for position alone, and \pctNonCompReturn{} of non-completed sittings are followed
+by a return, so a stop is often a pause. The model predicts, but leaves three questions open, one per team member:
+\begin{itemize}
+\item \textbf{P1, text} (C.~Charbonnel): does what the learner reads or types improve the prediction?
+\item \textbf{P2, return} (C.~Caen): after a stop, who comes back, and can a model that can be read predict it?
+\item \textbf{P3, why and who} (T.~Kovacs): do signals from the psychology of stopping help, which learners stop
+easily, and can they be spotted early enough to act?
+\end{itemize}
+Every extension is \emph{added} to a strong existing model and judged by the paired change in AUC with a
+95\% interval; a change whose interval contains 0 is reported as ``no evidence''. Code and documentation: \codeLink.
+
+\section{Data, task and common protocol}
+\textbf{Data.} A de-identified research share of Ariadne's production logs: \nViews{} content views in \nSittings{}
+sittings of \nLearners{} learners on \nLessons{} lessons (\dateFirst{} to \dateLast). A \emph{view} is one screen of
+a lesson; a \emph{sitting} is a run of views of one learner on one lesson with no gap above \gapMin{} minutes. The
+outcome of view $k$ of sitting $i$ is $y_{ik}=1$ if the sitting ends there; the model estimates the hazard
+$h_{ik}=P(y_{ik}=1\mid \text{reached }k,\,x_{ik})$ from features $x_{ik}$ that are known when view $k$ is shown
+(\emph{display time}: position in the sitting and lesson, earlier interactions, content type, context). Features
+computed when a view is left (\emph{exit time}) partly record the leave itself (no submission, long idle time), so
+they are only used where stated.
+
+\textbf{Vocabulary.} A sitting \emph{ends} (the learner stops or leaves) at its last view; predicting this end is
+called drop-off prediction. An end is a \emph{completion} if the lesson is completed, a \emph{pause} if the learner
+later returns to the lesson, and an \emph{abandonment} if they have not returned after at least 14 days of follow-up;
+other ends are censored. P3 also calls an end by screen 7 without completion an \emph{early quit}.
+
+\textbf{Protocol, identical for all packages.} (i) 5-fold cross-validation grouped by learner (seed \seedFold),
+out-of-fold predictions pooled, AUC as the main metric; (ii) a temporal split: training on sittings that start before
+\cutDate{} (\temporalQ{} of views, \nTrainSit{} sittings), test on the \nTestSit{} later ones; (iii) 95\% intervals from
+1,000 resamples of \emph{learners} (views of one learner are not independent), with paired differences between models;
+(iv) every extension and its expected direction were written into the plan file before the result was computed, and
+deviations are logged. No setting is chosen on test folds.
+
+\textbf{Baselines} (Table~\ref{tab:ladder}): M0 a life table (hazard by position only); M1 an L2-regularised logistic
+hazard with position dummies; M2 a complementary log-log (proportional hazards) model; M3 histogram gradient boosting
+\cite{friedman2001}; M4 a random forest \cite{breiman2001}; M5 a GRU over the view sequence \cite{cho2014}
+(scikit-learn \cite{pedregosa2011} and PyTorch \cite{paszke2019}). M3 and M4 are the strong baselines below.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Hazard at display time, 5-fold learner-grouped CV. AUC with 95\% learner-bootstrap interval; \gain:
+paired difference with M3. Bottom: package~3.}
+\label{tab:ladder}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & AUC & \gain{} vs M3 \\
+\midrule
+M0 position only (life table) & \ladMZero & \\
+M1 logistic hazard & \ladMOne & \\
+M2 cloglog hazard & \ladMTwo & \\
+M5 GRU sequence & \ladMFive & \\
+M3 gradient boosting (GB) & \ladMThree & -- \\
+M4 random forest (RF) & \ladMFour & \\
+\midrule
+GB + \nSignals{} signals (P3) & \sigAuc & \sigGain \\
+GB + signals + tuned settings (P3) & \textbf{\finalAuc} & \textbf{\finalGain} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{P1: does what the text says help?}\label{p1:main}
+\textbf{Text.} Two kinds: the item the learner sees (\pOneItems{} distinct texts on \pOneItemViews{} views) and what
+the learner typed (\pOneTyped{} views; only \pOneTypedEnds{} of the \nSittings{} sitting ends fall on a typed view).
+Two representations: (i) \emph{embeddings} (\texttt{text-embedding-3-small}, 1,536 numbers
+\cite{openai2024embeddings}), reduced by a PCA fitted on training texts only (16 or 32 numbers) or turned into one
+out-of-fold ``text risk score''; (ii) \emph{LLM ratings}: a codebook of \pOneRated{} scales (emotion, effort, giving up,
+understanding, self-image and form of answers; difficulty, clarity, reading load, fun of items) was frozen before any
+call; Gemini~4~Neon \cite{gemini} rated every answer and item (temperature 0, JSON schema of integers), following work
+that uses LLMs as annotators \cite{gilardi2023}. Rules fixed in advance removed a scale when a second model disagreed on
+a 200+200 pilot (weighted $\kappa<.40$ \cite{cohen1968,cohen1960}) or when one value covered over 98\% of units;
+\pOneKept{} of \pOneRated{} scales remained.
+
+\textbf{Test.} Item text is known at display and is added to the display-time M3/M4; a typed answer exists only once
+the view is over, so it is added to the exit-time models (at display, ``did not submit'' would leak the outcome). For
+drop-off, versions were developed by grouped CV on the training period only, the chosen one was written to a lock file,
+and tested once on the later sittings (\pOneTestViews{} views, \pOneTestEnds{} ends). For the return (P2's task), all
+settings were fixed in advance. Each block is also run with \emph{shuffled text} (rows permuted across views: same
+columns and missingness, no link to the view). A block passes only if \emph{both} models beat both the base and the
+shuffled control.
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{1.6pt}
+\caption{P1: text added to strong baselines (later sittings for drop-off, CV for the return). \gain AUC with 95\%
+interval. Base GB AUC: drop at display \pOneBaseDisp, at exit \pOneBaseExit; end within 3 views \pOneBaseNext;
+return \pOneBaseRet. No block passes.}
+\label{tab:p1}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Text block & Target & \gain GB & \gain RF / logit \\
+\midrule
+Item, embedding & drop, shown & \tOneItemEmbGB & \tOneItemEmbTwo \\
+Item, LLM (7) & drop, shown & \tOneItemLLMGB & \tOneItemLLMTwo \\
+Answer, embedding & drop, left & \tOneAnsEmbGB & \tOneAnsEmbTwo \\
+Answer, LLM (13) & drop, left & \tOneAnsLLMGB & \tOneAnsLLMTwo \\
+Typed/submitted flags & drop, left & \tOneFlagsGB & \tOneFlagsTwo \\
+Answer, embedding & end in 3 & \tOneNextEmbGB$^{a}$ & \tOneNextEmbTwo \\
+Answer, embedding & return & \tOneRetEmbGB & \tOneRetEmbTwo \\
+Answer, LLM (13) & return & \tOneRetLLMGB & \tOneRetLLMTwo \\
+\bottomrule
+\end{tabular}}\\[2pt]
+\raggedright Second model: RF for drop-off, P2's logit for the return. $^{a}$The shuffled control gains \pOneNextShuf.
+\end{table}
+
+\textbf{Results} (Table~\ref{tab:p1}). No block passes. Where a gain appears, the controls trace it to \emph{whether}
+a learner typed, not \emph{what}: answer embedding plus effort gains \pOneRFeffort{} in the exit-time RF, but shuffled
+text gets \pOneRFeffortShuf{} of it; the flags help RF only. On the return, sittings with typed text are followed by a
+return \pOneRetText{} of the time against \pOneRetNoText{} without, and the text blocks are significant in-sample
+(likelihood ratio $p<.01$), yet out of fold the text score ranks typed sittings below chance (AUC \pOneOofAuc): in-sample
+significance is not predictive value. The ratings show why: learners type exercise answers, not feelings, and every
+emotion, self-image and giving-up scale was near-constant and dropped. Feeding all 1,536 embedding numbers, or a neural
+text score, did no better. Full design and results: Appendix~\ref{p1:app}.
+
+\section{P2: return or abandonment?}
+\textbf{Task.} One row per sitting end that is a pause ($y=1$) or an abandonment ($y=0$); completed and censored ends
+are excluded: \wpTwoN{} ends of \wpTwoLearners{} learners. The paper's model for this task, our baseline, is GB on
+about 110 features. We ask whether a
+logit with 11 features, each chosen in advance with an expected sign, can match it:
+$P(y_n=1)=\sigma(\beta_0+\sum_{j=1}^{11}\beta_j x_{nj})$, fitted by maximum likelihood with learner-clustered standard
+errors. The features describe the learner's history before the sitting (first sitting, recency, sittings in the past
+week, other lessons, returned before), the sitting (length, ended on a wrong answer, success rate, no graded answer)
+and the context (guest account, public trial lesson). History uses only sittings that ended before the current one
+started (checked by assertions). A ridge logit (L2 penalty with inverse strength $C=.1$, on standardised features)
+and GB on the same 11 features separate the
+effect of the features from that of the model; GB keeps the baseline's settings.
+
+\begin{table}[!h]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{P2: return after a stopped sitting, CV (\wpTwoN{} ends). Slope: calibration slope (1 is ideal).}
+\label{tab:p2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model (features) & AUC [95\% CI] & Slope \\
+\midrule
+GB (110), baseline & \wpTwoBaseAuc & \wpTwoBaseSlope{} \wpTwoBaseSlopeCI \\
+Logit (our 11) & \wpTwoLogitAuc & \wpTwoLogitSlope{} \wpTwoLogitSlopeCI \\
+Ridge (our 11) & \wpTwoRidgeAuc & \wpTwoRidgeSlope \\
+GB (our 11) & \wpTwoGBoursAuc & \wpTwoGBoursSlope \\
+GB (110 + our 11) & \wpTwoGBbothAuc & \wpTwoGBbothSlope \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{wp2_effects.pdf}
+\caption{P2: change in the probability of returning (percentage points) when a feature goes from 0 to 1, or between
+two typical values, with 95\% learner-bootstrap intervals. Filled: the interval excludes 0.}
+\label{fig:p2}
+\end{figure}
+
+\textbf{Results} (Table~\ref{tab:p2}). The logit matches the baseline (\gain AUC \wpTwoLogitGain, no evidence of a
+difference) with ten times fewer features, and is far better calibrated (slope \gain{} \wpTwoSlopeGain): its
+probabilities can be used directly with a threshold \cite{vancalster2019}. On a temporal split restricted to ends with
+\wpTwoFollow{} days of follow-up (an abandonment needs \wpTwoFollow{} days without return; \wpTwoTempTrain{} training,
+\wpTwoTempTest{} test ends) the two reach \wpTwoTempLogit{} and \wpTwoTempBase{} (difference not tested, small test
+set). Who the learner is matters most: removing the history features lowers the AUC from \wpTwoBlkFullAuc{} to
+\wpTwoBlkNoHistAuc, removing the sitting features only to \wpTwoBlkNoSitAuc{} (Appendix~\ref{app:p2blocks}). In
+probability (Fig.~\ref{fig:p2}; points): 1 to 7 sittings in the past week \effFreq; guest \effGuest; no history
+\effFirst; trial lesson \effTrial. The sitting matters less (1 to 11 views \effLen; no answer \effNoAns), and ending on
+a wrong answer shows no evidence of an effect (\effErr). GB on both feature sets reaches \wpTwoGBbothAuc; we did not
+test its difference with the logit. Details and all models: Appendices~\ref{app:p2features}--\ref{app:p2blocks}.
+
+\section{P3: why learners stop, and who stops}
+\textbf{Signals.} \nSignals{} display-time signals in \nMechanisms{} mechanisms from the psychology of stopping, each
+with a direction stated in advance: natural stopping points (new section, progress, middle of a lesson), waiting for
+generation, effort jumps, rushed views, fatigue, monotony of modality, and unresolved errors. Added to M3 they gain
+\sigGain{} (M4: \sigGainRF), all of it after the first three views (\sigGainLate; first three: \sigGainEarly). The SHAP \cite{lundberg2017}
+ranking was checked for bookkeeping fields that could leak the outcome. \textbf{Tuning:} GB settings were chosen by
+nested CV (\nSettings{} settings, 3 inner folds, never on the outer test fold). The winner is more regularised
+(\tunedSetting) and adds \tuneGain{} on its own. Final model: \finalAuc{}, \finalGain{} over M3; on later sittings
+\finalTempAuc{} vs \finalTempBase{} (\finalTempGain): same direction, too few sittings to conclude. Text adds nothing
+on top (history of typed answers \ansHistGain; meaning of the previous answer \prevAnsGain).
+
+\begin{figure}[b]
+\centering
+\includegraphics[width=\columnwidth]{wp3_learning_curve.pdf}
+\caption{Learning curves of the paper's GB (grey) and of the final model (blue): mean test AUC over the 5 folds
+($\pm$1 SD) and training AUC (dashed) versus the number of training learners. The tuned model overfits less, the gap
+shrinks with data and the test curves still rise: both are variance-limited.}
+\label{fig:lc}
+\end{figure}
+
+\textbf{Bias and variance} (Fig.~\ref{fig:lc}). With \lcurveSmallN{} training learners the test AUC is
+\lcurveSmall{} (training \lcurveTrainSmall); with \lcurveFullN{} it is \lcurveFull{} (training \lcurveTrainFull). The
+gap shrinks and the test curve has not flattened: the model is limited by data, not by capacity, and the tuned model is
+ahead of the paper's at every size (\lcurveSmall{} vs \lcurvePaperSmall{} at 10\%). More learners should help more than
+a more complex model.
+
+\textbf{Choice models: why the stop?} A sequential logit of continue / stop / complete at each view
+(\choiceRows{} views, \choiceLearners{} learners) gives interpretable effects: at a new section the odds of stopping are
+\nsOR{} times higher. A panel mixed logit \cite{train2009} adds a learner-specific stop constant
+$\alpha_i\sim\mathcal{N}(\alpha,\sigma^2)$, estimated by simulated maximum likelihood (\mixDraws{} draws):
+$\hat\sigma=\mixSigma$ (LR \mixLR{} against the fixed model), i.e.\ on the \emph{same} view a learner one SD above the
+mean has $e^{2\hat\sigma}=\mixOR$ times the odds of stopping of one SD below. Who are they? Account, device, guest status
+and time of day show no association; learner traits explain \traitShare{} of $\sigma^2$, through whether the learner
+answers graded exercises (odds \orGradedSD{} per SD) and how accurately (\orAccSD). Clustering learner profiles finds no
+clear types (k-means silhouette \silTwo; two principal components hold \pcaTwo{} of the variance). A latent class logit
+\cite{greene2003} looks for groups in the stopping decisions themselves: $\alpha_i\in\{\alpha_A,\alpha_B\}$ with
+class-specific new-section effects and shares $\pi_c$, fitted by maximum likelihood (10 random starts), the number of
+classes chosen by BIC with a minimum class share of 5\% fixed in advance (three classes produce a 3\% class). Two
+classes emerge (mean posterior certainty \lcCert; Table~\ref{tab:lc}).
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{P3: two latent classes (\lcN{} learners, posterior-weighted). Odds ratios with 95\% intervals.}
+\label{tab:lc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & A: persisters & B: early quitters \\
+\midrule
+Share of learners & \lcAshare & \lcBshare \\
+P(stop) per view & \lcAp & \lcBp \\
+Stop odds vs A & -- & \lcBor \\
+New section, stop odds & \lcAns & \lcBns{} (n.s.) \\
+Sittings completed / abandoned & \lcAcomp{} / \lcAaban & \lcBcomp{} / \lcBaban \\
+Sittings with typed answer (P1) & \lcAtyped & \lcBtyped \\
+Return after a stop (P2) & \lcAret & \lcBret \\
+First sitting / trial lesson (P2) & \lcAfirst{} / \lcAtrial & \lcBfirst{} / \lcBtrial \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The $\times$\mixOR{} spread is well described by one learner in four who stops \lcBorPoint{} times more readily and
+anywhere, while persisters stop at natural breaks. Early quitters type half as often and return less, but have the same
+history as persisters, which is why profile features cannot find them.
+
+\textbf{Early warning.} At the display of screen 3 (\ewN{} sittings; \ewRate{} end by screen 7 without completing), a
+profile logistic model (account, device, lesson type) is near chance (AUC \ewProfile), while the final GB reaches
+\ewGB{} (\ewGain{} over the profile). Flagging the top 20\% catches \ewRecall{} of early quits at \ewPrec{} precision.
+Most early quitters are already gone: only \ewClassB{} of the sittings reaching screen 3 are from class~B.
+
+\textbf{Links with P1 and P2} (on P2's exact rows and folds). Adding where a learner stopped to P2's logit does not
+raise its AUC (\bridgeWhereGain), but stopping mid-lesson goes with returning (odds \bridgeMidOR, $p=\bridgeMidP$) and
+stopping at a new section with returning less (\bridgeNsOR, $p=\bridgeNsP$, weak). Conversely, P2's history features
+do not improve the early warning (\bridgeHistGB). Who the learner is predicts whether they come back; the structure of
+the lesson and the learner's type predict when they stop. With P1, typing is a marker of the persister class, but the
+meaning of the text is not.
+
+\section{Discussion}
+\textbf{What the platform can do.} (1) For persisters (three in four), act at section boundaries: they stop there
+($\times$\nsOR), and a boundary stop is less often followed by a return, so a short recap, a preview of the next
+section or a ``resume here'' link targets both the leave and the return. (2) For early quitters, act on the first
+screens (a short first section, an early interactive exercise, a clear goal) and send a reminder after a first short
+sitting; the calibrated P2 logit can choose whom to remind. (3) Personalise on in-session behaviour, not on profile:
+account, device and history do not separate the classes. (4) Do not invest in text features; collect more learners.
+
+\textbf{Limits.} All effects are associations: an A/B test of a boundary recap and of a shorter first section is the
+next step. The later period is small, so temporal gains are not confirmed on their own. The classes are descriptive and
+must not be used to treat learners differently on fixed traits.
+
+\section*{Acknowledgements}
+We thank our supervisor and the platform team for the de-identified research share.
+
+\clearpage
+\section*{Ethical risks}
+\textbf{The risk.} Our models flag learners who are about to leave a lesson so that the platform can act, for example
+with a reminder. The risk is acting on a \emph{wrong or unequal} flag. The learners are the directly affected
+stakeholders; the platform and the organisations that assign lessons are indirect stakeholders who would act on the
+flags. A wrong flag treats a learner who only pauses as a dropout: \pctNonCompReturn{} of non-completed sittings are
+followed by a return, so many reminders would be unneeded and, if repeated, intrusive. An unequal flag serves some
+groups worse: guests are about \effGuestPts{} points less likely to return (P2), so a rule that favours likely
+returners would neglect them, and a less accurate model for them would add to this \cite{baker2022}. The severity is
+low for a cheap, optional reminder and serious if flags were used to allocate tutor time or restrict access.
+
+\textbf{How we evaluated it.} Following \cite{gardner2019}, we compared the AUC of the final hazard model by subgroup:
+guests \subAucGuest{} against organisation accounts \subAucOrg{} (difference not tested; the guest group is small,
+\subEndsGuest{} sitting ends). We measured calibration, since over-confident probabilities exaggerate risk: slope
+\wpTwoBaseSlope{} for the paper's return model. And we measured how often a flag is right: the 10\% of views at
+highest risk contain only \decRfTenRecall{} of abandonments.
+
+\textbf{What we did.} (1) We separated pausing from abandoning: P2 predicts the return itself, so a reminder can be
+limited to learners unlikely to come back instead of everyone who stops. (2) P2 proposes a calibrated logit instead of
+the over-confident return model (slope \wpTwoLogitSlope{} \wpTwoLogitSlopeCI), so a threshold on its probabilities
+means what it says. (3) We report the final hazard
+model by subgroup, and our early warning uses in-session behaviour only: profile
+features (account, device, lesson type) are near chance at screen~3 (AUC \ewProfile), and the two learner classes have
+the same history, so we recommend no targeting by account type. (4) We present the classes as descriptive and advise
+using flags only for cheap, optional actions (a recap, a ``resume here'' link) with a cap on reminders, never to
+restrict access. The barriers: the guest group is too small to exclude a gap, and nothing was deployed, so the
+intrusiveness of reminders could not be measured; an A/B test with an opt-out is the next step.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../references,report_refs}
+
+\appendices
+\raggedright
+\section{Use of AI tools}\label{app:ai}
+\textbf{As research instruments (P1).} \texttt{text-embedding-3-small} (Azure OpenAI) encoded texts;
+\texttt{gemini-4-neon} rated answers and items, \texttt{gemini-3.5-flash} rated the agreement pilot. Their outputs are
+inputs to tested models, never results in themselves; settings are given in Section~III.
+
+\textbf{As coding and writing assistants.} P3 (T.~Kovacs) used Claude (Anthropic) through Claude Code to write and
+review analysis scripts, run the pipeline, check data leakage and draft text, figures and slides. Every number is
+produced by a script and inserted as a macro; the author checked each analysis against the plan written before it was
+run. P2 (C.~Caen) used Claude (Anthropic) through Claude Code for help with the code and its syntax, and with the
+phrasing of the report. Every number is produced by a script and inserted as a macro; the author checked each
+result against the script outputs. P1 (C.~Charbonnel) used Claude (Anthropic) through Claude Code to write and debug the notebooks and
+scripts, run the embedding and rating pipelines and draft text; the embedding and Gemini models served only as
+the research instruments described above. Every number comes from a script output, checked by the author against
+the plan written before each analysis. The authors are responsible for all content.
+
+\textbf{Data protection for P1.} Only texts were sent (\pOneUnitsAns{} typed answers and the item texts), never
+learner identifiers, outcomes or timestamps. Embeddings ran on an Azure OpenAI endpoint in
+Switzerland, ratings on Vertex AI in the operator's own cloud project. Caches are keyed by a hash and hold no text, and
+embeddings stay outside the repository because they can be inverted to text \cite{morris2023}. No learner text is
+quoted anywhere; only aggregates are reported or committed. Emotion ratings were almost never present (one value
+on over 98\% of answers) and added nothing to prediction, so we recommend against inferring emotions in a product.
+
+\section{Reproducibility}
+Code is in Python (scikit-learn \cite{pedregosa2011}, statsmodels \cite{seabold2010}, PyTorch \cite{paszke2019}). The data are a de-identified research share obtained from the
+platform operator; its path is set in \texttt{analysis/.env}, and no row-level data are in the repository.
+\texttt{analysis/run.sh} rebuilds the pipeline and every result file. P1: notebooks
+\texttt{analysis/semantic\_analysis/p1*.ipynb} (embeddings and ratings are cached locally; the notebooks also run on
+random inputs). P2: \texttt{analysis/scripts/71--75\_wp2\_*.py} and \texttt{79\_wp2\_figure.py} (logit
+unpenalised; GB: learning rate .05, 200
+iterations, 7 leaves, 20 rows per leaf, L2 1). P3: \texttt{analysis/scripts/36\_momentum.py} to
+\texttt{55\_wp2\_bridge.py} (signals, nested tuning, choice models in PyTorch with L-BFGS, latent classes, course checks,
+bridge to P2). The baselines M0--M5 keep the settings of the paper's pipeline, which we did not tune
+(\texttt{10\_models.py}, \texttt{11\_gru.py}): M1 L2 logit with $C=.5$ on standardised features plus position dummies;
+M2 cloglog GLM with ridge penalty $10^{-3}$; M3 300 trees, 15 leaves, learning rate .05, at least 40 rows per leaf, L2
+1; M4 300 trees, at least 20 rows per leaf; M5 one GRU layer of 32 units, Adam (learning rate $10^{-3}$, weight decay
+$10^{-4}$), at most 60 epochs with early stopping (patience 6); M3--M5 average three seeds. The numbers in this
+report are written by \texttt{paper/course/make\_report\_macros.py} from the
+aggregate result files. Plans, written before each analysis, are in \texttt{analysis/plan.md}; deviations in
+\texttt{NOTES.md}.
+
+\input{p1_appendix}
+
+\section{P2: features}\label{app:p2features}
+History features only use sittings that ended before the current sitting started; sitting features only use the
+views of the current sitting (both checked by assertions in \texttt{71\_wp2\_features.py}). Each expected sign was
+written down before the model was fitted (Table~\ref{tab:p2features}).
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{P2: the 11 features and their expected sign.}
+\label{tab:p2features}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Feature & Definition & Exp. \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{History}} \\
+first\_sitting & no earlier sitting by this learner (0/1) & $-$ \\
+recency & days since the previous sitting, $\ln(1+d)$ & $-$ \\
+frequency & sittings in the previous 7 days, $\ln(1+n)$ & $+$ \\
+other\_lessons & other lessons seen before, $\ln(1+n)$ & ? \\
+returned\_before & already returned to a lesson (0/1) & $+$ \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Sitting}} \\
+length & views in the sitting, $\ln(n)$ & $+$ \\
+ended\_on\_error & last graded answer wrong (0/1) & $-$ \\
+success\_rate & correct / graded answers (0 if none) & $+$ \\
+no\_answer & no graded answer (0/1) & ? \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Context}} \\
+guest & guest or anonymous account (0/1) & $-$ \\
+trial\_lesson & public sample lesson (0/1) & $-$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{P2: evaluation details}\label{app:p2protocol}
+\textbf{Rows.} Only sitting ends followed by a return or by \wpTwoFollow{} days without one are used; completed ends
+and ends too recent to be labelled are excluded, as in the existing pipeline.
+
+\textbf{Settings.} Logit: maximum likelihood without penalty (its log loss is convex, so the optimum is global). GB, as
+in the baseline: learning rate .05, 200 iterations, 7 leaves, at least 20 rows per leaf, L2 penalty 1. Ridge, as in
+the baseline: features standardised first (an L2 penalty depends on the scale of the features), $C=.1$. The folds are
+those of the common protocol; the code asserts that they are the folds of the baseline. The logit has no
+hyper-parameter, and ridge and GB keep the baseline's settings, so nothing is tuned on the test folds.
+
+\textbf{Temporal split.} An abandonment needs \wpTwoFollow{} days without return, so recent ends could only be labelled
+as returns. We keep the \wpTwoTempN{} ends with \wpTwoFollow{} days of follow-up and cut at the 70\% quantile of their
+start dates (\wpTwoTempCut): \wpTwoTempTrain{} training and \wpTwoTempTest{} test ends. This is why the cut differs
+from the common protocol.
+
+\textbf{Metrics}, on the pooled out-of-fold predictions $\hat p_n$. AUC: probability that a random returning end gets
+a higher $\hat p$ than a random abandoning one (.5 is chance); it depends only on the order of the $\hat p$.
+Calibration slope: coefficient $b$ of a logistic regression of $y$ on $\mathrm{logit}(\hat p)$; $b=1$ means the
+probabilities match the observed rates, $b<1$ that they are too extreme. Brier score: mean of $(\hat p_n-y_n)^2$, lower
+is better. Logit standard errors are clustered by learner.
+
+\section{P2: all models}\label{app:p2compare}
+Table~\ref{tab:p2all} compares every model and feature set. The ridge on our features gives the same AUC as the logit
+(it is a lightly penalised version of the same model), and the logit beats GB on the same 11 features
+(\wpTwoLogitVsGBours): with few features, the more flexible model brings no gain. The temporal test set is small, hence
+the wide intervals.
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{P2: all models and feature sets. Left: 5-fold learner-grouped CV; \gain: paired AUC difference with the
+baseline; slope: calibration slope (1 is ideal). Right: temporal split (\wpTwoTempTrain{} training, \wpTwoTempTest{}
+test ends). Brackets: 95\% learner-bootstrap intervals. ``Current'': the baseline's $\approx$110 features.}
+\label{tab:p2all}
+\begin{tabular}{@{}lllll@{\hspace{14pt}}l@{}}
+\toprule
+Model (features) & AUC & \gain{} vs baseline & Brier & Slope & Temporal AUC \\
+\midrule
+GB (current), baseline & \wpTwoTabBaseAuc & -- & \wpTwoTabBaseBrier & \wpTwoTabBaseSlope & \wpTwoTabBaseTemp \\
+Ridge (current) & \wpTwoTabRidgeCurAuc & \wpTwoTabRidgeCurDiff & \wpTwoTabRidgeCurBrier & \wpTwoTabRidgeCurSlope & \wpTwoTabRidgeCurTemp \\
+Logit (our 11) & \wpTwoTabLogitAuc & \wpTwoTabLogitDiff & \wpTwoTabLogitBrier & \wpTwoTabLogitSlope & \wpTwoTabLogitTemp \\
+Ridge (our 11) & \wpTwoTabRidgeAuc & \wpTwoTabRidgeDiff & \wpTwoTabRidgeBrier & \wpTwoTabRidgeSlope & \wpTwoTabRidgeTemp \\
+GB (our 11) & \wpTwoTabGBoursAuc & \wpTwoTabGBoursDiff & \wpTwoTabGBoursBrier & \wpTwoTabGBoursSlope & \wpTwoTabGBoursTemp \\
+Ridge (both) & \wpTwoTabRidgeBothAuc & \wpTwoTabRidgeBothDiff & \wpTwoTabRidgeBothBrier & \wpTwoTabRidgeBothSlope & \wpTwoTabRidgeBothTemp \\
+GB (both) & \wpTwoTabGBbothAuc & \wpTwoTabGBbothDiff & \wpTwoTabGBbothBrier & \wpTwoTabGBbothSlope & \wpTwoTabGBbothTemp \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{P2: probability effects}\label{app:p2effects}
+Table~\ref{tab:p2effects} gives all eleven effects of Fig.~\ref{fig:p2}: the average change in the predicted
+probability of returning when one feature moves between two typical values, the others kept at their observed
+values (``no history'' sets all history features to their no-history values, and ``no answer'' also sets the success
+rate to 0); the model is re-estimated in each of 1,000 learner-bootstrap resamples. $n$: ends on which the effect is
+averaged (history: learners with a history; answers: sittings with a graded answer).
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{P2: probability effects (points) with 95\% learner-bootstrap intervals.}
+\label{tab:p2effects}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Feature & Scenario & $n$ & Effect & 95\% CI \\
+\midrule
+frequency & 1 $\to$ 7 per week & \effTabFrequencyN & \effTabFrequency & \effTabFrequencyCI \\
+guest & no $\to$ yes & \effTabGuestN & \effTabGuest & \effTabGuestCI \\
+first\_sitting & history $\to$ none & \effTabFirstSittingN & \effTabFirstSitting & \effTabFirstSittingCI \\
+trial\_lesson & no $\to$ yes & \effTabTrialLessonN & \effTabTrialLesson & \effTabTrialLessonCI \\
+no\_answer & answered $\to$ none & \effTabNoAnswerN & \effTabNoAnswer & \effTabNoAnswerCI \\
+length & 1 $\to$ 11 views & \effTabLengthN & \effTabLength & \effTabLengthCI \\
+other\_lessons & 1 $\to$ 4 lessons & \effTabOtherLessonsN & \effTabOtherLessons & \effTabOtherLessonsCI \\
+returned\_before & no $\to$ yes & \effTabReturnedBeforeN & \effTabReturnedBefore & \effTabReturnedBeforeCI \\
+success\_rate & .33 $\to$ 1 & \effTabSuccessRateN & \effTabSuccessRate & \effTabSuccessRateCI \\
+recency & 0 $\to$ 1.6 days & \effTabRecencyN & \effTabRecency & \effTabRecencyCI \\
+ended\_on\_error & no $\to$ yes & \effTabEndedOnErrorN & \effTabEndedOnError & \effTabEndedOnErrorCI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{P2: block tests}\label{app:p2blocks}
+Each block of features is removed in turn and the model refitted (Table~\ref{tab:p2blocks}). Every block improves the
+fit significantly, and removing the history block costs by far the most AUC, which supports ``who the learner is
+matters most''.
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{P2: full logit against the logit without one block (\wpTwoN{} ends). K: parameters; LR: likelihood-ratio
+statistic; Wald: joint test with learner-clustered standard errors; $p$: larger of the two $p$-values.}
+\label{tab:p2blocks}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Model (df) & K & AIC & CV AUC & LR / Wald & $p$ \\
+\midrule
+Full & \wpTwoBlkFullK & \wpTwoBlkFullAic & \wpTwoBlkFullAuc & -- & \\
+w/o history (\wpTwoBlkNoHistDf) & \wpTwoBlkNoHistK & \wpTwoBlkNoHistAic & \wpTwoBlkNoHistAuc & \wpTwoBlkNoHistLR{} / \wpTwoBlkNoHistWald & \wpTwoBlkNoHistP \\
+w/o sitting (\wpTwoBlkNoSitDf) & \wpTwoBlkNoSitK & \wpTwoBlkNoSitAic & \wpTwoBlkNoSitAuc & \wpTwoBlkNoSitLR{} / \wpTwoBlkNoSitWald & \wpTwoBlkNoSitP \\
+w/o context (\wpTwoBlkNoCtxDf) & \wpTwoBlkNoCtxK & \wpTwoBlkNoCtxAic & \wpTwoBlkNoCtxAuc & \wpTwoBlkNoCtxLR{} / \wpTwoBlkNoCtxWald & \wpTwoBlkNoCtxP \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

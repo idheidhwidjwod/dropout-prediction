@@ -1,0 +1,320 @@
+﻿\documentclass[10pt,conference,compsocconf,onecolumn]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../dropout-prediction/analysis/output/}}
+
+\begin{document}
+
+\section{A simple model for return versus abandonment}
+
+The baseline predicts whether a learner returns to an unfinished lesson with gradient boosting on about 110 features
+(AUC .708). It does not show which learners return or why, and its probabilities are over-confident (calibration
+slope .57, where 1 is ideal). We ask whether a simple logit with 11 features, each chosen in advance with an expected
+direction, can do as well. The features describe the learner's history before the sitting (5), the sitting itself (4)
+and the context (2); they are listed in Appendix~\ref{app:features}. The probability of returning is
+\begin{equation}
+  P(y_n = 1) = \frac{1}{1 + \exp\!\big(-(\mathrm{ASC} + \textstyle\sum_{j=1}^{11} \beta_j x_{nj})\big)},
+\end{equation}
+estimated by maximum likelihood with learner-clustered standard errors.
+
+To separate the effect of the features from that of the model, we also fit gradient boosting (GB) and a ridge
+logistic regression on our 11 features, with the same settings as the baseline.
+
+\subsection{Evaluation protocol}
+
+We reuse the rows, folds and baseline of the existing pipeline, so that all models are compared on exactly the same
+data. In practice:
+\begin{itemize}
+  \item \emph{Data.} One row per sitting end followed either by a return to the lesson ($y=1$) or by 14 days without
+  return ($y=0$): 1{,}023 ends from 406 learners.
+  \item \emph{Cross-validation.} The error on the training rows is optimistic, since the model was fitted to them. We
+  therefore only evaluate out-of-fold predictions: the rows are split into 5 folds, each model is trained on 4 folds
+  and predicts the fifth. Folds are grouped by learner (\texttt{GroupKFold}), so that no learner is in both the
+  training and the test part.
+  \item \emph{No information from the future.} History features only use sittings that stopped before the current
+  sitting started; this is checked by assertions in the code. As a second test, we train on the sitting ends that
+  started before 23 Sep 2026 and test on the 260 later ones (temporal split).
+  \item \emph{No tuning on the test folds.} The logit has no hyper-parameter; ridge and GB keep the settings of the
+  baseline. Ridge is the same logit with an L2 penalty, on standardised features.
+  \item \emph{Metrics.} AUC: probability that a returning end receives a higher score than an abandoning one (it only
+  depends on the ranking). Calibration slope: do the predicted probabilities match the observed return rates
+  (1 is ideal, below 1 the probabilities are too extreme)? 95\% confidence intervals come from 1{,}000 bootstrap
+  resamples of learners. Details in Appendix~\ref{app:protocol}.
+\end{itemize}
+
+\section{Results}
+
+\subsection{As accurate as the baseline, with ten times fewer features}
+
+\begin{table}[H]
+  \centering
+  \caption{Cross-validated comparison. Brackets: 95\% CI. $\Delta$: AUC difference with the baseline. Slope: calibration
+  slope (1 is ideal). Full table in Appendix~\ref{app:compare}.}
+  \label{tab:main}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Model (features) & AUC & $\Delta$ vs baseline & Slope \\
+    \midrule
+    GB (110), baseline & .708 [.641, .765] & -- & .57 [.36, .84] \\
+    Logit (our 11) & .730 [.679, .774] & +.022 [$-$.028, +.063] & .88 [.66, 1.07] \\
+    Ridge (our 11) & .730 [.678, .775] & +.022 [$-$.025, +.062] & .95 \\
+    GB (our 11) & .697 [.644, .746] & $-$.010 [$-$.066, +.034] & .63 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The logit reaches an AUC of .730 against .708 for the baseline (Table~\ref{tab:main}). The difference is not
+significant (+.022, CI $-$.028 to +.063), so we claim equal accuracy, not better accuracy. Where the logit clearly
+improves is calibration: its slope is .88 against .57, a significant difference (+.30, CI +.09 to +.45). The interval of
+the logit includes 1 (.66 to 1.07), so its predicted probabilities are close to the observed return rates; that of the
+baseline does not (.36 to .84), so its probabilities are too extreme. On the temporal split, trained on the past
+and tested on later sittings, the two models reach similar AUCs (.722 and .721); we did not test this difference,
+and the test set is small (wide CIs, Appendix~\ref{app:compare}).
+
+\subsection{On these features, a linear model is enough}
+
+The ridge regression gives the same AUC as the logit (.730), so the L2 penalty does not change the ranking. GB on the
+same 11 features does worse than the logit (difference +.033, CI +.013 to +.053): with these few features, the more
+flexible model brings no gain.
+
+\subsection{Who the learner is matters more than how the sitting went}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{wp2_effects.pdf}
+  \caption{Change in the probability of returning (percentage points) when a feature goes from 0 to 1, or from its
+  first to its third quartile, with 95\% CI. Filled dot: the CI excludes 0. Values in Appendix~\ref{app:effects}.}
+  \label{fig:effects}
+\end{figure}
+
+Regularity has the largest estimated effect (Figure~\ref{fig:effects}): a learner with 7 sittings in the previous
+week returns in 73\% of cases, against 47\% for a learner with only 1, a difference of 25 points. Guests return 19
+points less, learners with no history at all 15 points less, and learners on a public trial lesson 14 points less. The sitting itself matters
+less: longer sittings help (+10 points from 1 to 11 views) and giving no answer at all hurts ($-12$). Removing whole
+blocks confirms this: without the history features the AUC falls from .730 to .660, without the sitting features only
+to .710 (Appendix~\ref{app:blocks}).
+
+\subsection{A wrong last answer does not seem to discourage learners}
+
+We expected that ending a sitting on a wrong answer would push learners to abandon. The data do not show it: the
+effect is $-1$ point, and the success rate has no visible effect either ($-2$ points). The interval is wide, however
+($-12$ to $+12$ points, on the 489 sittings with at least one answer), so this is an absence of evidence, not a proof
+that there is no effect.
+
+\section{Discussion}
+
+Our 11 features match the accuracy of the 110 features of the baseline, with a model that can be read:
+regular learners with an account, on a real lesson, come back; occasional guests trying a sample lesson are much less
+likely to. For the platform, this means that learners at risk of abandoning can be identified from who they are, more
+than from how their sitting went, for example to decide whom to send a reminder. Because the probabilities are well
+calibrated in cross-validation (slope .88, CI including 1), they can also be used directly, for example with a
+threshold.
+
+These results have limits. An AUC of .73 is modest: the model ranks a returning learner above an abandoning one in 73
+pairs out of 100. This could be enough for a low-cost action such as a reminder, but not for decisions that cost the
+learner something. The effects are associations, not causes: regular learners may return because they are motivated, so making
+learners come more often would not necessarily make them return. The history features are correlated (up to $r=.81$),
+so single coefficients are less reliable than the block tests. Finally, gradient boosting on both feature sets reaches
+.745, which suggests that the baseline features still hold some signal our 11 features miss; we did not look for it,
+to keep the model simple.
+
+\appendices
+
+\section{Features}
+\label{app:features}
+
+\begin{table}[H]
+  \centering
+  \caption{The 11 features and their expected sign. History features only use sittings that ended before the current
+  sitting started.}
+  \footnotesize
+  \begin{tabular}{@{}lp{8cm}c@{}}
+    \toprule
+    Feature & Definition & Exp. \\
+    \midrule
+    \multicolumn{3}{@{}l}{History} \\
+    first\_sitting & no earlier sitting by this learner (0/1) & $-$ \\
+    recency & days since the previous sitting, $\ln(1+d)$ & $-$ \\
+    frequency & sittings in the previous 7 days, $\ln(1+n)$ & $+$ \\
+    other\_lessons & other lessons seen before, $\ln(1+n)$ & ? \\
+    returned\_before & already returned to a lesson before (0/1) & $+$ \\
+    \midrule
+    \multicolumn{3}{@{}l}{Sitting} \\
+    length & views in the sitting, $\ln(n)$ & $+$ \\
+    ended\_on\_error & last graded answer was wrong (0/1) & $-$ \\
+    success\_rate & correct / graded answers (0 if none) & $+$ \\
+    no\_answer & no graded answer in the sitting (0/1) & ? \\
+    \midrule
+    \multicolumn{3}{@{}l}{Context} \\
+    guest & guest or anonymous account (0/1) & $-$ \\
+    trial\_lesson & public sample lesson (0/1) & $-$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Evaluation details}
+\label{app:protocol}
+
+\emph{Rows.} Only sitting ends that are followed by a return or by 14 days without return are used; completed ends
+and ends too recent to be labelled are excluded, as in the existing pipeline.
+
+\emph{Settings.} Logit: maximum likelihood, no penalty (the log loss of the logit is convex, so the optimum is
+global). GB, as in the baseline: learning rate .05, 200 iterations, 7 leaves, at least 20 rows per leaf, L2 penalty 1.
+Ridge, as in the baseline: features standardised first (a penalty on the weights depends on the scale of the
+features), inverse penalty strength $C=0.1$. Folds: \texttt{GroupKFold}, 5 folds, seed 20271; the code checks that
+they are the folds of the baseline and that GB on the current features reproduces its AUC of .708. Temporal split:
+among the 866 ends with 14 days of follow-up, 606 started before 23 Sep 2026 (70\% quantile of start dates) and 260
+after; without this restriction, recent ends could only be labelled as returns.
+
+\emph{Metrics}, all computed on the pooled out-of-fold predictions $\hat p_n$:
+\begin{itemize}
+  \item AUC: probability that a randomly drawn returning end gets a higher $\hat p$ than a randomly drawn abandoning
+  one; .5 is chance, 1 a perfect ranking. It does not depend on the values of $\hat p$, only on their order.
+  \item Calibration slope: coefficient $b$ of a logistic regression of $y$ on $\mathrm{logit}(\hat p)$. $b=1$ means
+  the probabilities match the observed rates; $b<1$ means they are too extreme (over-confident).
+  Calibration intercept: the same regression with the slope fixed to 1; 0 is ideal.
+  \item Brier score: mean of $(\hat p_n - y_n)^2$; lower is better.
+\end{itemize}
+
+\emph{Uncertainty.} Rows of the same learner are not independent, so we resample learners rather than rows: 1{,}000
+times, learners are drawn with replacement, all their rows are kept and the metric is recomputed. The 95\% CI is the
+2.5--97.5\% percentile interval. A difference between two models is computed on the same resamples (paired), and is
+significant when its CI excludes 0. Standard errors of the logit coefficients are clustered by learner for the same
+reason.
+
+\emph{Simpler reference models.} A 4-feature logit (first\_sitting, recency, length, guest) reaches a cross-validated
+AUC of .703 and a constant model .500.
+
+
+\section{Full model comparison}
+\label{app:compare}
+
+\begin{table}[H]
+  \centering
+  \caption{All models and feature sets, 5-fold learner-grouped cross-validation (left) and temporal split (right; 606
+  training ends before 23 Sep 2026, 260 test ends). Brackets: 95\% learner-bootstrap CI (1{,}000 resamples).
+  $\Delta$: paired AUC difference with GB on current features. Calibration: intercept (0 ideal) and slope (1 ideal).}
+  \footnotesize
+  \begin{tabular}{@{}lcccccc|c@{}}
+    \toprule
+    & \multicolumn{6}{c|}{Cross-validation} & Temporal split \\
+    Model (features) & AUC & $\Delta$ vs baseline & Brier & Calib.\ int. & Calib.\ slope & & test AUC \\
+    \midrule
+    GB (current, $\approx$110), baseline & .708 [.641, .765] & -- & .225 & .21 & .57 & & .721 [.648, .792] \\
+    Ridge (current) & .669 [.600, .731] & $-$.039 [$-$.068, $-$.011] & .249 & .29 & .18 & & .702 [.627, .765] \\
+    Logit (ours, 11) & .730 [.679, .774] & +.022 [$-$.028, +.063] & .210 & .02 & .88 & & .722 [.630, .794] \\
+    Ridge (ours) & .730 [.678, .775] & +.022 [$-$.025, +.062] & .210 & .01 & .95 & & .742 [.656, .809] \\
+    GB (ours) & .697 [.644, .746] & $-$.010 [$-$.066, +.034] & .225 & .07 & .63 & & .664 [.570, .749] \\
+    Ridge (both) & .708 [.645, .762] & +.001 [$-$.024, +.026] & .230 & .23 & .35 & & .742 [.668, .806] \\
+    GB (both) & .745 [.697, .788] & +.037 [+.010, +.064] & .208 & .10 & .70 & & .760 [.692, .825] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Other paired differences: logit minus GB on our 11 features, +.033 [+.013, +.053]; GB on both minus GB on ours, +.049
+[+.016, +.082]; calibration slope of the logit minus that of the baseline, +.30 [+.09, +.45]. The ridge on our features gives the same AUC as the logit, as expected (it is a lightly penalised
+version of the same model). The test set of the temporal split is small (260 ends), hence wide CIs.
+
+\section{Logit estimates}
+\label{app:logit}
+
+\begin{table}[H]
+  \centering
+  \caption{Full logit (1{,}023 ends): coefficients with learner-clustered standard errors.}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrc@{}}
+    \toprule
+    & $\beta$ & s.e. & $z$ & $p$ & Exp. \\
+    \midrule
+    ASC & .012 & .475 & .03 & .980 & \\
+    first\_sitting & $-$.040 & .279 & $-$.14 & .887 & $-$ \\
+    recency & $-$.111 & .130 & $-$.86 & .391 & $-$ \\
+    frequency & .907 & .188 & 4.82 & $<$.001 & $+$ \\
+    other\_lessons & $-$.357 & .129 & $-$2.78 & .005 & ? \\
+    returned\_before & .168 & .261 & .65 & .519 & $+$ \\
+    length & .199 & .084 & 2.35 & .019 & $+$ \\
+    ended\_on\_error & $-$.049 & .324 & $-$.15 & .879 & $-$ \\
+    success\_rate & $-$.164 & .419 & $-$.39 & .696 & $+$ \\
+    no\_answer & $-$.669 & .391 & $-$1.71 & .087 & ? \\
+    guest & $-$.913 & .237 & $-$3.84 & $<$.001 & $-$ \\
+    trial\_lesson & $-$.659 & .216 & $-$3.05 & .002 & $-$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Fit: $\mathrm{LL}(0) = -709.1$ (all probabilities .5); constant only $-706.8$; 4-feature model $-633.7$ ($\rho^2=.106$);
+full model $-604.3$ ($\rho^2=.148$, adjusted $\bar\rho^2=.131$, AIC 1232.5). Likelihood-ratio tests: 4 features vs
+constant, LR $=146.1$ (4 df, $p<10^{-29}$); 11 vs 4 features, LR $=58.9$ (7 df, $p<10^{-9}$). Every significant
+coefficient has the expected sign. first\_sitting is not significant on its own because it is strongly correlated with
+the other history features (e.g.\ $r=.74$ with returned\_before); its effect in Figure~\ref{fig:effects} is the joint
+effect of having no history at all. Likewise the no\_answer scenario also sets the success rate to 0.
+other\_lessons is significant as a coefficient but its quartile-to-quartile effect ($-6.3$ points, CI $-11.0$ to $+0.9$)
+just includes 0; we treat it as weak evidence. Feature pairs with $|r|>.6$: frequency/other\_lessons .81,
+first\_sitting/returned\_before .74, first\_sitting/frequency .71, frequency/returned\_before .74, first\_sitting/
+other\_lessons .61, length/no\_answer .74, success\_rate/no\_answer .76, length/success\_rate .61.
+
+\section{Probability effects}
+\label{app:effects}
+
+\begin{table}[H]
+  \centering
+  \caption{Average probability effects (points) with 95\% learner-bootstrap CI (1{,}000 resamples, model re-estimated in
+  each). $n$: sitting ends on which the effect is averaged (history features: learners with a history; answer features:
+  sittings with a graded answer).}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}llrrc@{}}
+    \toprule
+    Feature & Scenario & $n$ & Effect & 95\% CI \\
+    \midrule
+    frequency & 1 $\to$ 7 sittings / week & 697 & +25.5 & [+14.8, +34.5] \\
+    guest & no $\to$ yes & 1023 & $-$18.7 & [$-$28.4, $-$9.8] \\
+    first\_sitting & history $\to$ none & 1023 & $-$14.5 & [$-$22.7, $-$5.7] \\
+    trial\_lesson & no $\to$ yes & 1023 & $-$13.8 & [$-$22.8, $-$6.0] \\
+    no\_answer & answered $\to$ none & 1023 & $-$11.8 & [$-$20.6, $-$0.5] \\
+    length & 1 $\to$ 11 views & 1023 & +9.9 & [+1.9, +19.2] \\
+    other\_lessons & 1 $\to$ 4 lessons & 697 & $-$6.3 & [$-$11.0, +0.9] \\
+    returned\_before & no $\to$ yes & 697 & +3.4 & [$-$7.3, +13.8] \\
+    success\_rate & .33 $\to$ 1.00 & 489 & $-$2.1 & [$-$12.2, +9.0] \\
+    recency & 0 $\to$ 1.6 days & 697 & $-$2.1 & [$-$7.5, +2.4] \\
+    ended\_on\_error & no $\to$ yes & 489 & $-$1.0 & [$-$12.5, +12.4] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Block tests}
+\label{app:blocks}
+
+\begin{table}[H]
+  \centering
+  \caption{Full model against the model without one block (1{,}023 ends). LR: likelihood-ratio test; Wald: joint test
+  with learner-clustered standard errors.}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Model & K & AIC & CV AUC & LR / Wald ($p$) \\
+    \midrule
+    Full & 12 & 1232.5 & .730 & -- \\
+    w/o history (5) & 7 & 1316.9 & .660 & 94.4 / 72.5 ($<10^{-13}$) \\
+    w/o sitting (4) & 8 & 1270.5 & .710 & 46.0 / 41.3 ($<10^{-7}$) \\
+    w/o context (2) & 10 & 1269.7 & .696 & 41.1 / 20.2 ($<10^{-4}$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Code}
+
+\sloppy
+Code: \texttt{analysis/scripts/71\_wp2\_features.py} to \texttt{75\_wp2\_checks.py} and \texttt{79\_wp2\_figure.py},
+with shared helpers in \texttt{wp2\_common.py}; how to run them is described in \texttt{README2.md}. Libraries: numpy,
+pandas, scikit-learn, statsmodels, scipy, matplotlib.
+
+\end{document}

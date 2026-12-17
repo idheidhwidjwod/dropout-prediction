@@ -1,0 +1,1013 @@
+{
+ "model": "gemini-4-neon",
+ "second_model": "gemini-3.5-flash",
+ "codebook": "v1-2026-12-14",
+ "codebook_hash": "f30a252d4d",
+ "rules": {
+  "kappa_min": 0.4,
+  "flat_max": 0.98,
+  "rare_min": 5,
+  "pilot_n": 200
+ },
+ "units": {
+  "answers": 2179,
+  "items": 14117
+ },
+ "ratings": {
+  "frustration": {
+   "family": "A",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.0192748967416245,
+   "most_common_share": 0.9862322166131253,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.765625,
+    "exact_agreement": 0.985,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "most common value 98.6% > 98%"
+   ]
+  },
+  "boredom": {
+   "family": "A",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.0362551629187702,
+   "most_common_share": 0.976594768242313,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.0,
+    "exact_agreement": 0.98,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "pilot kappa 0.00 < 0.4"
+   ]
+  },
+  "anxiety": {
+   "family": "A",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.0013767783386875,
+   "most_common_share": 0.9986232216613126,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "pilot kappa nan < 0.4",
+    "most common value 99.9% > 98%"
+   ]
+  },
+  "discouragement": {
+   "family": "A",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.0059660394676457,
+   "most_common_share": 0.9958696649839376,
+   "pilot": {
+    "n": 200,
+    "kappa": 1.0,
+    "exact_agreement": 1.0,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.6% > 98%"
+   ]
+  },
+  "enthusiasm": {
+   "family": "A",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.054612207434603,
+   "most_common_share": 0.9564020192748968,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.27953890489913535,
+    "exact_agreement": 0.975,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "pilot kappa 0.28 < 0.4"
+   ]
+  },
+  "sarcasm": {
+   "family": "A",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0009178522257916476,
+   "most_common_share": 0.9990821477742083,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.0,
+    "exact_agreement": 0.995,
+    "positives_both_models": 1
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.9% > 98%"
+   ]
+  },
+  "politeness": {
+   "family": "A",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 2.378614043139055,
+   "most_common_share": 0.6512161541991739,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.3677019235428073,
+    "exact_agreement": 0.64,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "pilot kappa 0.37 < 0.4"
+   ]
+  },
+  "negative_self_talk": {
+   "family": "E",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0009178522257916476,
+   "most_common_share": 0.9990821477742083,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.0,
+    "exact_agreement": 0.995,
+    "positives_both_models": 1
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.9% > 98%"
+   ]
+  },
+  "positive_self_talk": {
+   "family": "E",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0,
+   "most_common_share": 1.0,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": 0
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 100.0% > 98%"
+   ]
+  },
+  "mentions_fatigue_time": {
+   "family": "E",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0,
+   "most_common_share": 1.0,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": 0
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 100.0% > 98%"
+   ]
+  },
+  "mentions_outside_life": {
+   "family": "E",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0018357044515832951,
+   "most_common_share": 0.9981642955484167,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": 0
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.8% > 98%"
+   ]
+  },
+  "states_goal": {
+   "family": "E",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0004589261128958238,
+   "most_common_share": 0.9995410738871042,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": 0
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 100.0% > 98%"
+   ]
+  },
+  "effort": {
+   "family": "B",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 3.0711335474988526,
+   "most_common_share": 0.5185865075722809,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.7779983284580025,
+    "exact_agreement": 0.645,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "seriousness": {
+   "family": "B",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 4.736117485084901,
+   "most_common_share": 0.8228545204222121,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.6987654320987654,
+    "exact_agreement": 0.835,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "elaboration": {
+   "family": "B",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.8820559889857733,
+   "most_common_share": 0.5869664983937586,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.914999234993115,
+    "exact_agreement": 0.78,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "own_words": {
+   "family": "B",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 2.953648462597522,
+   "most_common_share": 0.36209270307480496,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.8929494278331488,
+    "exact_agreement": 0.695,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "rushed": {
+   "family": "B",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.8503900871959615,
+   "most_common_share": 0.5126204681046351,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.7002200220022003,
+    "exact_agreement": 0.615,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "personal_connection": {
+   "family": "B",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.009178522257916476,
+   "most_common_share": 0.9908214777420835,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.3927125506072875,
+    "exact_agreement": 0.985,
+    "positives_both_models": 5
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "pilot kappa 0.39 < 0.4",
+    "most common value 99.1% > 98%"
+   ]
+  },
+  "curiosity": {
+   "family": "B",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.012849931161083065,
+   "most_common_share": 0.987150068838917,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.7452229299363058,
+    "exact_agreement": 0.99,
+    "positives_both_models": 8
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "most common value 98.7% > 98%"
+   ]
+  },
+  "dont_know": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.016521340064249657,
+   "most_common_share": 0.9834786599357503,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.8546511627906976,
+    "exact_agreement": 0.995,
+    "positives_both_models": 7
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "most common value 98.3% > 98%"
+   ]
+  },
+  "refusal": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0004589261128958238,
+   "most_common_share": 0.9995410738871042,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.0,
+    "exact_agreement": 0.99,
+    "positives_both_models": 2
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 100.0% > 98%"
+   ]
+  },
+  "gibberish": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0027535566773749425,
+   "most_common_share": 0.997246443322625,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": 0
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.7% > 98%"
+   ]
+  },
+  "placeholder": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0036714089031665903,
+   "most_common_share": 0.9963285910968334,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.6644295302013423,
+    "exact_agreement": 0.995,
+    "positives_both_models": 3
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.6% > 98%"
+   ]
+  },
+  "off_topic": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.008719596145020651,
+   "most_common_share": 0.9912804038549794,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.3951612903225806,
+    "exact_agreement": 0.985,
+    "positives_both_models": 5
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "pilot kappa 0.40 < 0.4",
+    "most common value 99.1% > 98%"
+   ]
+  },
+  "complains_platform": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.006424965580541533,
+   "most_common_share": 0.9935750344194585,
+   "pilot": {
+    "n": 200,
+    "kappa": 1.0,
+    "exact_agreement": 1.0,
+    "positives_both_models": 4
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.4% > 98%"
+   ]
+  },
+  "asks_help": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.01973382285452042,
+   "most_common_share": 0.9802661771454796,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.8283261802575107,
+    "exact_agreement": 0.99,
+    "positives_both_models": 12
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "most common value 98.0% > 98%"
+   ]
+  },
+  "signals_stopping": {
+   "family": "C",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0,
+   "most_common_share": 1.0,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": 0
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 100.0% > 98%"
+   ]
+  },
+  "correctness": {
+   "family": "D",
+   "scale": "1-5",
+   "rated_units": 2112,
+   "units": 2179,
+   "failed": 0,
+   "null": 67,
+   "mean": 3.644412878787879,
+   "most_common_share": 0.33948863636363635,
+   "pilot": {
+    "n": 193,
+    "kappa": 0.7846497170638399,
+    "exact_agreement": 0.5803108808290155,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "completeness": {
+   "family": "D",
+   "scale": "1-5",
+   "rated_units": 2126,
+   "units": 2179,
+   "failed": 0,
+   "null": 53,
+   "mean": 3.671683913452493,
+   "most_common_share": 0.46001881467544686,
+   "pilot": {
+    "n": 195,
+    "kappa": 0.818720152817574,
+    "exact_agreement": 0.6307692307692307,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "misconception": {
+   "family": "D",
+   "scale": "0/1",
+   "rated_units": 2076,
+   "units": 2179,
+   "failed": 0,
+   "null": 103,
+   "mean": 0.1777456647398844,
+   "most_common_share": 0.8222543352601156,
+   "pilot": {
+    "n": 189,
+    "kappa": 0.476177906823281,
+    "exact_agreement": 0.8888888888888888,
+    "positives_both_models": 45
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "answers_other_question": {
+   "family": "D",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.018815970628728775,
+   "most_common_share": 0.9811840293712712,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.5192307692307692,
+    "exact_agreement": 0.965,
+    "positives_both_models": 15
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "most common value 98.1% > 98%"
+   ]
+  },
+  "shows_reasoning": {
+   "family": "D",
+   "scale": "1-5",
+   "rated_units": 2120,
+   "units": 2179,
+   "failed": 0,
+   "null": 59,
+   "mean": 1.8278301886792452,
+   "most_common_share": 0.6070754716981132,
+   "pilot": {
+    "n": 194,
+    "kappa": 0.8935540817787108,
+    "exact_agreement": 0.7371134020618557,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "hedging": {
+   "family": "D",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.0876548875631022,
+   "most_common_share": 0.9518127581459385,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.6541786743515849,
+    "exact_agreement": 0.965,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "overconfident_wrong": {
+   "family": "D",
+   "scale": "0/1",
+   "rated_units": 2112,
+   "units": 2179,
+   "failed": 0,
+   "null": 67,
+   "mean": 0.002840909090909091,
+   "most_common_share": 0.9971590909090909,
+   "pilot": {
+    "n": 193,
+    "kappa": 0.0,
+    "exact_agreement": 0.9430051813471503,
+    "positives_both_models": 11
+   },
+   "pilot_rare_flag": false,
+   "kept": false,
+   "dropped_because": [
+    "pilot kappa 0.00 < 0.4",
+    "most common value 99.7% > 98%"
+   ]
+  },
+  "spelling_grammar": {
+   "family": "F",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 4.009637448370812,
+   "most_common_share": 0.4625975217989904,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.7596153846153846,
+    "exact_agreement": 0.655,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "fluency": {
+   "family": "F",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 4.133088572739789,
+   "most_common_share": 0.4194584671867829,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.4629806164601207,
+    "exact_agreement": 0.48,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "other_language": {
+   "family": "F",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.017439192290041303,
+   "most_common_share": 0.9825608077099587,
+   "pilot": {
+    "n": 200,
+    "kappa": 1.0,
+    "exact_agreement": 1.0,
+    "positives_both_models": 2
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 98.3% > 98%"
+   ]
+  },
+  "shouting": {
+   "family": "F",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.004130335016062414,
+   "most_common_share": 0.9958696649839376,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.0,
+    "exact_agreement": 0.995,
+    "positives_both_models": 1
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.6% > 98%"
+   ]
+  },
+  "emoji": {
+   "family": "F",
+   "scale": "0/1",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0009178522257916476,
+   "most_common_share": 0.9990821477742083,
+   "pilot": {
+    "n": 200,
+    "kappa": NaN,
+    "exact_agreement": 1.0,
+    "positives_both_models": 0
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.9% > 98%"
+   ]
+  },
+  "formality": {
+   "family": "F",
+   "scale": "1-5",
+   "rated_units": 2179,
+   "units": 2179,
+   "failed": 0,
+   "null": 0,
+   "mean": 3.0114731528223957,
+   "most_common_share": 0.6287287746672786,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.7978293253883805,
+    "exact_agreement": 0.81,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "difficulty": {
+   "family": "G",
+   "scale": "1-5",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 2.3498618686689805,
+   "most_common_share": 0.5054898349507686,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.7738328923785952,
+    "exact_agreement": 0.735,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "clarity": {
+   "family": "G",
+   "scale": "1-5",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 3.781752496989445,
+   "most_common_share": 0.5044272862506198,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.6722876232898505,
+    "exact_agreement": 0.56,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "cognitive_demand": {
+   "family": "G",
+   "scale": "1-5",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.7424381950839414,
+   "most_common_share": 0.5539420556775518,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.8258933668226967,
+    "exact_agreement": 0.78,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "reading_load": {
+   "family": "G",
+   "scale": "1-5",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.5736346249203088,
+   "most_common_share": 0.5018063327902529,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.75470697427738,
+    "exact_agreement": 0.815,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "expected_length": {
+   "family": "G",
+   "scale": "1-5",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.2620245094566835,
+   "most_common_share": 0.8579726570801162,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.891234804862444,
+    "exact_agreement": 0.955,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "abstractness": {
+   "family": "G",
+   "scale": "1-5",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 3.0560317347878443,
+   "most_common_share": 0.3540412268895658,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.6354849279161205,
+    "exact_agreement": 0.57,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "fun": {
+   "family": "G",
+   "scale": "1-5",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 1.77778564850889,
+   "most_common_share": 0.6186866898066161,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.46721311475409844,
+    "exact_agreement": 0.74,
+    "positives_both_models": null
+   },
+   "pilot_rare_flag": false,
+   "kept": true,
+   "dropped_because": []
+  },
+  "personal_reflective": {
+   "family": "G",
+   "scale": "0/1",
+   "rated_units": 14117,
+   "units": 14117,
+   "failed": 0,
+   "null": 0,
+   "mean": 0.0032584826804561875,
+   "most_common_share": 0.9967415173195439,
+   "pilot": {
+    "n": 200,
+    "kappa": 0.0,
+    "exact_agreement": 0.99,
+    "positives_both_models": 2
+   },
+   "pilot_rare_flag": true,
+   "kept": false,
+   "dropped_because": [
+    "most common value 99.7% > 98%"
+   ]
+  }
+ },
+ "kept": [
+  "effort",
+  "seriousness",
+  "elaboration",
+  "own_words",
+  "rushed",
+  "correctness",
+  "completeness",
+  "misconception",
+  "shows_reasoning",
+  "hedging",
+  "spelling_grammar",
+  "fluency",
+  "formality",
+  "difficulty",
+  "clarity",
+  "cognitive_demand",
+  "reading_load",
+  "expected_length",
+  "abstractness",
+  "fun"
+ ],
+ "time": "2026-12-15 16:55"
+}

@@ -1,0 +1,120 @@
+{
+ "etype_counts": {
+  "paused": 546,
+  "abandoned": 477,
+  "completed": 353,
+  "censored": 204
+ },
+ "n_sittings": 1580,
+ "etype_share_uncensored": {
+  "paused": 0.39680232558139533,
+  "abandoned": 0.34665697674418605,
+  "completed": 0.2565406976744186
+ },
+ "return_h": {
+  "median": 15.585264166666667,
+  "q25": 2.2817252777777774,
+  "q75": 47.566825208333334,
+  "within_24h": 0.6318681318681318,
+  "within_2h": 0.24175824175824176,
+  "over_7d": 0.07326007326007326
+ },
+ "paused_then_completed": 0.37362637362637363,
+ "paused_return_same_attempt": 0.09706959706959707,
+ "median_views_by_type": {
+  "abandoned": 3.0,
+  "censored": 3.0,
+  "completed": 11.0,
+  "paused": 5.0
+ },
+ "single_view_share_by_type": {
+  "abandoned": 0.33752620545073375,
+  "censored": 0.3235294117647059,
+  "completed": 0.053824362606232294,
+  "paused": 0.23076923076923078
+ },
+ "learners_uncensored": 476,
+ "learners_only_abandon": 0.3907563025210084,
+ "learner_lesson_pairs": 984,
+ "learner_lesson_completed_share": 0.358739837398374,
+ "noncompleted_ends_that_return": 0.533724340175953,
+ "prod_attempt_match_rate": 1.0,
+ "prod_attempts_in_window": 1604,
+ "prod_open_attempts": 649,
+ "prod_attempt_match_n": 955,
+ "validation_crosstab": {
+  "True_True": 342,
+  "True_False": 40,
+  "False_True": 13,
+  "False_False": 560
+ },
+ "validation_agreement": 0.9445026178010472,
+ "validation_recall_prod_completed": 0.9633802816901409,
+ "validation_precision": 0.8952879581151832,
+ "prod_ended_reason_matched": {
+  "abandoned": 591,
+  "completed": 355,
+  "reset": 9
+ },
+ "ret_vs_abandon": {
+  "n": 1023,
+  "n_return": 546,
+  "n_learners": 406,
+  "auc_gb": 0.7077429907618588,
+  "auc_gb_ci": [
+   0.6409126036372872,
+   0.7654878417474288
+  ],
+  "auc_lr": 0.6688283763755463,
+  "auc_lr_ci": [
+   0.5999695446121572,
+   0.7311445156773384
+  ],
+  "auc_pos": 0.5736325170287434,
+  "auc_pos_ci": [
+   0.5398591554024939,
+   0.6095489981751673
+  ]
+ },
+ "contrast": {
+  "abandoned": {
+   "median_views": 3.0,
+   "single_view": 0.33752620545073375,
+   "median_engaged_min": 1.5326,
+   "any_wrong": 0.24947589098532494,
+   "last_open": 0.11320754716981132,
+   "last_text": 0.46540880503144655,
+   "first_attempt": 0.639412997903564,
+   "guest": 0.27882599580712786,
+   "public_sample": 0.3312368972746331,
+   "org": 0.2578616352201258,
+   "last_busy_gt10s": 0.1069182389937107,
+   "prior_sitting": 0.3752620545073375
+  },
+  "paused": {
+   "median_views": 5.0,
+   "single_view": 0.23076923076923078,
+   "median_engaged_min": 4.966741666666667,
+   "any_wrong": 0.43223443223443225,
+   "last_open": 0.10073260073260074,
+   "last_text": 0.47985347985347987,
+   "first_attempt": 0.5146520146520146,
+   "guest": 0.14835164835164835,
+   "public_sample": 0.14652014652014653,
+   "org": 0.336996336996337,
+   "last_busy_gt10s": 0.13003663003663005,
+   "prior_sitting": 0.36446886446886445
+  }
+ },
+ "test_views": 2.440261082071862e-10,
+ "test_engaged": 1.1446278113095685e-17,
+ "test_guest": 4.621600385149214e-07,
+ "test_public_sample": 5.151085107167615e-12,
+ "test_single": 0.00019785644124526336,
+ "test_prior": 0.7703857625127715,
+ "sens_censored_as_abandoned_share": {
+  "abandoned": 0.4310126582278481,
+  "paused": 0.34556962025316457,
+  "completed": 0.22341772151898734
+ }
+}

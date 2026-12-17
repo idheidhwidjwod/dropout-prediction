@@ -1,0 +1,42 @@
+\documentclass[sigconf,review,anonymous]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[L@S '27]{Eleventh ACM Conference on Learning @ Scale}{2027}{}
+\usepackage{booktabs}
+\usepackage{multirow}
+\input{macros}
+\newcommand{\rqs}[1]{\textbf{\textit{#1}}}
+
+\begin{document}
+\title{Leaving Is Not Dropping Out: Honest Early Warning for Where Learners Leave a Generated Lesson}
+
+\author{Anonymous Author(s)}
+\affiliation{\institution{Anonymous Institution}\country{Anonymous}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10010405.10010489</concept_id><concept_desc>Applied computing~Education</concept_desc><concept_significance>500</concept_significance></concept>
+<concept><concept_id>10010147.10010257</concept_id><concept_desc>Computing methodologies~Machine learning</concept_desc><concept_significance>300</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Applied computing~Education}
+\ccsdesc[300]{Computing methodologies~Machine learning}
+\keywords{dropout prediction, discrete-time survival analysis, early warning, generative lessons, learning analytics}
+
+\maketitle
+\sloppy
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

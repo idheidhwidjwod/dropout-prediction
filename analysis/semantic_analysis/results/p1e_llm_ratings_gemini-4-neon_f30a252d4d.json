@@ -1,0 +1,1312 @@
+{
+ "run": "gemini-4-neon_f30a252d4d",
+ "model": "gemini-4-neon",
+ "codebook": "v1-2026-12-14",
+ "codebook_hash": "f30a252d4d",
+ "fake": false,
+ "quick": false,
+ "question": "do Gemini ratings of typed answers (A-F) and of items (G) improve the drop-off and return models?",
+ "settings": {
+  "success_rule": "both",
+  "nboot": 1000,
+  "final_seeds": [
+   1,
+   2,
+   3
+  ],
+  "c_score": 0.1,
+  "inner_folds": 3,
+  "exit_tol_s": 2
+ },
+ "kept": [
+  "effort",
+  "seriousness",
+  "elaboration",
+  "own_words",
+  "rushed",
+  "correctness",
+  "completeness",
+  "misconception",
+  "shows_reasoning",
+  "hedging",
+  "spelling_grammar",
+  "fluency",
+  "formality",
+  "difficulty",
+  "clarity",
+  "cognitive_demand",
+  "reading_load",
+  "expected_length",
+  "abstractness",
+  "fun"
+ ],
+ "report_file": "llm_ratings_report_gemini-4-neon_f30a252d4d.json",
+ "blocks": {
+  "B effort and engagement": [
+   "effort",
+   "seriousness",
+   "elaboration",
+   "own_words",
+   "rushed"
+  ],
+  "D understanding": [
+   "correctness",
+   "completeness",
+   "misconception",
+   "shows_reasoning",
+   "hedging"
+  ],
+  "F form": [
+   "spelling_grammar",
+   "fluency",
+   "formality"
+  ],
+  "answers (A-F)": [
+   "effort",
+   "seriousness",
+   "elaboration",
+   "own_words",
+   "rushed",
+   "correctness",
+   "completeness",
+   "misconception",
+   "shows_reasoning",
+   "hedging",
+   "spelling_grammar",
+   "fluency",
+   "formality"
+  ],
+  "question (G)": [
+   "difficulty",
+   "clarity",
+   "cognitive_demand",
+   "reading_load",
+   "expected_length",
+   "abstractness",
+   "fun"
+  ],
+  "all (A-G)": [
+   "effort",
+   "seriousness",
+   "elaboration",
+   "own_words",
+   "rushed",
+   "correctness",
+   "completeness",
+   "misconception",
+   "shows_reasoning",
+   "hedging",
+   "spelling_grammar",
+   "fluency",
+   "formality",
+   "difficulty",
+   "clarity",
+   "cognitive_demand",
+   "reading_load",
+   "expected_length",
+   "abstractness",
+   "fun"
+  ]
+ },
+ "primary": [
+  "answers (A-F)",
+  "question (G)",
+  "all (A-G)"
+ ],
+ "counts": {
+  "views": 17436,
+  "ends": 1580,
+  "typed_views": 2180,
+  "typed_view_ends": 85,
+  "item_views": 15203,
+  "test_views": 5175,
+  "test_ends": 399,
+  "return_ends": 1023,
+  "return_with_typed": 354,
+  "returned": 546
+ },
+ "ratings": [
+  {
+   "rating": "frustration",
+   "family": "A",
+   "rated views": 2180,
+   "mean": 1.02,
+   "most common share": 0.9862385321100917,
+   "kept": false
+  },
+  {
+   "rating": "boredom",
+   "family": "A",
+   "rated views": 2180,
+   "mean": 1.04,
+   "most common share": 0.976605504587156,
+   "kept": false
+  },
+  {
+   "rating": "anxiety",
+   "family": "A",
+   "rated views": 2180,
+   "mean": 1.0,
+   "most common share": 0.9986238532110092,
+   "kept": false
+  },
+  {
+   "rating": "discouragement",
+   "family": "A",
+   "rated views": 2180,
+   "mean": 1.01,
+   "most common share": 0.9958715596330275,
+   "kept": false
+  },
+  {
+   "rating": "enthusiasm",
+   "family": "A",
+   "rated views": 2180,
+   "mean": 1.05,
+   "most common share": 0.9564220183486238,
+   "kept": false
+  },
+  {
+   "rating": "sarcasm",
+   "family": "A",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9990825688073395,
+   "kept": false
+  },
+  {
+   "rating": "politeness",
+   "family": "A",
+   "rated views": 2180,
+   "mean": 2.38,
+   "most common share": 0.6513761467889908,
+   "kept": false
+  },
+  {
+   "rating": "effort",
+   "family": "B",
+   "rated views": 2180,
+   "mean": 3.07,
+   "most common share": 0.518348623853211,
+   "kept": true
+  },
+  {
+   "rating": "seriousness",
+   "family": "B",
+   "rated views": 2180,
+   "mean": 4.73,
+   "most common share": 0.8224770642201835,
+   "kept": true
+  },
+  {
+   "rating": "elaboration",
+   "family": "B",
+   "rated views": 2180,
+   "mean": 1.88,
+   "most common share": 0.5871559633027523,
+   "kept": true
+  },
+  {
+   "rating": "own_words",
+   "family": "B",
+   "rated views": 2180,
+   "mean": 2.95,
+   "most common share": 0.36192660550458716,
+   "kept": true
+  },
+  {
+   "rating": "rushed",
+   "family": "B",
+   "rated views": 2180,
+   "mean": 1.85,
+   "most common share": 0.5128440366972477,
+   "kept": true
+  },
+  {
+   "rating": "personal_connection",
+   "family": "B",
+   "rated views": 2180,
+   "mean": 0.01,
+   "most common share": 0.9908256880733946,
+   "kept": false
+  },
+  {
+   "rating": "curiosity",
+   "family": "B",
+   "rated views": 2180,
+   "mean": 0.01,
+   "most common share": 0.9871559633027523,
+   "kept": false
+  },
+  {
+   "rating": "dont_know",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.02,
+   "most common share": 0.9834862385321101,
+   "kept": false
+  },
+  {
+   "rating": "refusal",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9995412844036697,
+   "kept": false
+  },
+  {
+   "rating": "gibberish",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9972477064220183,
+   "kept": false
+  },
+  {
+   "rating": "placeholder",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9963302752293578,
+   "kept": false
+  },
+  {
+   "rating": "off_topic",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.01,
+   "most common share": 0.9912844036697248,
+   "kept": false
+  },
+  {
+   "rating": "complains_platform",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.01,
+   "most common share": 0.9935779816513761,
+   "kept": false
+  },
+  {
+   "rating": "asks_help",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.02,
+   "most common share": 0.9798165137614679,
+   "kept": false
+  },
+  {
+   "rating": "signals_stopping",
+   "family": "C",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 1.0,
+   "kept": false
+  },
+  {
+   "rating": "correctness",
+   "family": "D",
+   "rated views": 2112,
+   "mean": 3.64,
+   "most common share": 0.33948863636363635,
+   "kept": true
+  },
+  {
+   "rating": "completeness",
+   "family": "D",
+   "rated views": 2126,
+   "mean": 3.67,
+   "most common share": 0.46001881467544686,
+   "kept": true
+  },
+  {
+   "rating": "misconception",
+   "family": "D",
+   "rated views": 2076,
+   "mean": 0.18,
+   "most common share": 0.8222543352601156,
+   "kept": true
+  },
+  {
+   "rating": "answers_other_question",
+   "family": "D",
+   "rated views": 2180,
+   "mean": 0.02,
+   "most common share": 0.9811926605504587,
+   "kept": false
+  },
+  {
+   "rating": "shows_reasoning",
+   "family": "D",
+   "rated views": 2120,
+   "mean": 1.83,
+   "most common share": 0.6070754716981132,
+   "kept": true
+  },
+  {
+   "rating": "hedging",
+   "family": "D",
+   "rated views": 2180,
+   "mean": 1.09,
+   "most common share": 0.9518348623853211,
+   "kept": true
+  },
+  {
+   "rating": "overconfident_wrong",
+   "family": "D",
+   "rated views": 2112,
+   "mean": 0.0,
+   "most common share": 0.9971590909090909,
+   "kept": false
+  },
+  {
+   "rating": "negative_self_talk",
+   "family": "E",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9990825688073395,
+   "kept": false
+  },
+  {
+   "rating": "positive_self_talk",
+   "family": "E",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 1.0,
+   "kept": false
+  },
+  {
+   "rating": "mentions_fatigue_time",
+   "family": "E",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 1.0,
+   "kept": false
+  },
+  {
+   "rating": "mentions_outside_life",
+   "family": "E",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.998165137614679,
+   "kept": false
+  },
+  {
+   "rating": "states_goal",
+   "family": "E",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9995412844036697,
+   "kept": false
+  },
+  {
+   "rating": "spelling_grammar",
+   "family": "F",
+   "rated views": 2180,
+   "mean": 4.01,
+   "most common share": 0.4628440366972477,
+   "kept": true
+  },
+  {
+   "rating": "fluency",
+   "family": "F",
+   "rated views": 2180,
+   "mean": 4.13,
+   "most common share": 0.4197247706422018,
+   "kept": true
+  },
+  {
+   "rating": "other_language",
+   "family": "F",
+   "rated views": 2180,
+   "mean": 0.02,
+   "most common share": 0.9825688073394495,
+   "kept": false
+  },
+  {
+   "rating": "shouting",
+   "family": "F",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9958715596330275,
+   "kept": false
+  },
+  {
+   "rating": "emoji",
+   "family": "F",
+   "rated views": 2180,
+   "mean": 0.0,
+   "most common share": 0.9990825688073395,
+   "kept": false
+  },
+  {
+   "rating": "formality",
+   "family": "F",
+   "rated views": 2180,
+   "mean": 3.01,
+   "most common share": 0.6288990825688073,
+   "kept": true
+  },
+  {
+   "rating": "difficulty",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 2.34,
+   "most common share": 0.5016115240413076,
+   "kept": true
+  },
+  {
+   "rating": "clarity",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 3.79,
+   "most common share": 0.5091100440702493,
+   "kept": true
+  },
+  {
+   "rating": "cognitive_demand",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 1.73,
+   "most common share": 0.5598894954943103,
+   "kept": true
+  },
+  {
+   "rating": "reading_load",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 1.57,
+   "most common share": 0.5068736433598632,
+   "kept": true
+  },
+  {
+   "rating": "expected_length",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 1.26,
+   "most common share": 0.8583174373478919,
+   "kept": true
+  },
+  {
+   "rating": "abstractness",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 3.04,
+   "most common share": 0.34933894626060646,
+   "kept": true
+  },
+  {
+   "rating": "fun",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 1.77,
+   "most common share": 0.6136288890350589,
+   "kept": true
+  },
+  {
+   "rating": "personal_reflective",
+   "family": "G",
+   "rated views": 15203,
+   "mean": 0.0,
+   "most common share": 0.9961191870025653,
+   "kept": false
+  }
+ ],
+ "hazard": {
+  "GB": {
+   "B effort and engagement": {
+    "base": "exit",
+    "auc_base": 0.7781170367291763,
+    "auc": 0.7805136270324051,
+    "vs base": {
+     "d": 0.002396590303228807,
+     "lo": -0.0035147801597104427,
+     "hi": 0.008084493730495669
+    },
+    "vs shuffled": {
+     "d": -0.0007551332267015098,
+     "lo": -0.006650374387625579,
+     "hi": 0.00532597276074809
+    },
+    "shuffled vs base": {
+     "d": 0.003151723529930317,
+     "lo": -0.0017236626183380565,
+     "hi": 0.007984650497066228
+    },
+    "pass": false
+   },
+   "D understanding": {
+    "base": "exit",
+    "auc_base": 0.7781170367291763,
+    "auc": 0.7818181865887499,
+    "vs base": {
+     "d": 0.0037011498595735937,
+     "lo": -0.004294213368671718,
+     "hi": 0.011506662458192339
+    },
+    "vs shuffled": {
+     "d": 0.003943852512352963,
+     "lo": -0.0038165279900912036,
+     "hi": 0.012330288105621135
+    },
+    "shuffled vs base": {
+     "d": -0.00024270265277936964,
+     "lo": -0.004624071275998731,
+     "hi": 0.004795003433401536
+    },
+    "pass": false
+   },
+   "F form": {
+    "base": "exit",
+    "auc_base": 0.7781170367291763,
+    "auc": 0.7810194980751711,
+    "vs base": {
+     "d": 0.002902461345994811,
+     "lo": -0.001655263402082005,
+     "hi": 0.00739518263808567
+    },
+    "vs shuffled": {
+     "d": 0.0008464419003957335,
+     "lo": -0.004820161362831354,
+     "hi": 0.006871710753680618
+    },
+    "shuffled vs base": {
+     "d": 0.0020560194455990777,
+     "lo": -0.0036338866925721466,
+     "hi": 0.007277964807508325
+    },
+    "pass": false
+   },
+   "answers (A-F)": {
+    "base": "exit",
+    "auc_base": 0.7781170367291763,
+    "auc": 0.7815022795682673,
+    "vs base": {
+     "d": 0.0033852428390910294,
+     "lo": -0.00532070952214859,
+     "hi": 0.011689385581092919
+    },
+    "vs shuffled": {
+     "d": 0.0033343408773188754,
+     "lo": -0.00527031581380249,
+     "hi": 0.012105546350572387
+    },
+    "shuffled vs base": {
+     "d": 5.0901961772154e-05,
+     "lo": -0.004465923483670559,
+     "hi": 0.0053765259818531
+    },
+    "pass": false
+   },
+   "question (G)": {
+    "base": "display",
+    "auc_base": 0.7583243074184625,
+    "auc": 0.7598274895782169,
+    "vs base": {
+     "d": 0.0015031821597544237,
+     "lo": -0.0058543596205888225,
+     "hi": 0.008634717003380626
+    },
+    "vs shuffled": {
+     "d": -0.004657791883393436,
+     "lo": -0.012556746136202895,
+     "hi": 0.004169336930478881
+    },
+    "shuffled vs base": {
+     "d": 0.00616097404314786,
+     "lo": -0.0013179300997442132,
+     "hi": 0.013619513345980471
+    },
+    "pass": false
+   },
+   "all (A-G)": {
+    "base": "exit",
+    "auc_base": 0.7781170367291763,
+    "auc": 0.7828782068235915,
+    "vs base": {
+     "d": 0.004761170094415235,
+     "lo": -0.0026627938485310892,
+     "hi": 0.011929469120588362
+    },
+    "vs shuffled": {
+     "d": 0.0057238468868988646,
+     "lo": -0.0024826088292940612,
+     "hi": 0.013761853128427294
+    },
+    "shuffled vs base": {
+     "d": -0.0009626767924836299,
+     "lo": -0.0075860192649298275,
+     "hi": 0.004473004795387321
+    },
+    "pass": false
+   }
+  },
+  "RF": {
+   "B effort and engagement": {
+    "base": "exit",
+    "auc_base": 0.7742456014407879,
+    "auc": 0.775876563267465,
+    "vs base": {
+     "d": 0.001630961826677102,
+     "lo": -0.0012855352991827495,
+     "hi": 0.004456719941991233
+    },
+    "vs shuffled": {
+     "d": 0.0005462777546880737,
+     "lo": -0.0008739443652574869,
+     "hi": 0.0019024148102239314
+    },
+    "shuffled vs base": {
+     "d": 0.0010846840719890283,
+     "lo": -0.0016685580819647884,
+     "hi": 0.0038177255745977605
+    },
+    "pass": false
+   },
+   "D understanding": {
+    "base": "exit",
+    "auc_base": 0.7742456014407879,
+    "auc": 0.7757857793562632,
+    "vs base": {
+     "d": 0.0015401779154753381,
+     "lo": -0.0010241535127384015,
+     "hi": 0.004504429618518962
+    },
+    "vs shuffled": {
+     "d": 0.0014824540413007625,
+     "lo": -0.0005179569975110488,
+     "hi": 0.0036259029291115263
+    },
+    "shuffled vs base": {
+     "d": 5.7723874174575585e-05,
+     "lo": -0.0025955941483528895,
+     "hi": 0.0028832557435704283
+    },
+    "pass": false
+   },
+   "F form": {
+    "base": "exit",
+    "auc_base": 0.7742456014407879,
+    "auc": 0.7742057194913581,
+    "vs base": {
+     "d": -3.988194942983192e-05,
+     "lo": -0.0024509746601314164,
+     "hi": 0.0026049668757675377
+    },
+    "vs shuffled": {
+     "d": 0.0004114137941165774,
+     "lo": -0.0012305611070421718,
+     "hi": 0.002077514636300839
+    },
+    "shuffled vs base": {
+     "d": -0.00045129574354640933,
+     "lo": -0.0029204799068980576,
+     "hi": 0.0019083471044995495
+    },
+    "pass": false
+   },
+   "answers (A-F)": {
+    "base": "exit",
+    "auc_base": 0.7742456014407879,
+    "auc": 0.7742875824401876,
+    "vs base": {
+     "d": 4.198099939967115e-05,
+     "lo": -0.002822978275014737,
+     "hi": 0.0031120496036663834
+    },
+    "vs shuffled": {
+     "d": -0.0011597251084158877,
+     "lo": -0.0039558661440562085,
+     "hi": 0.001436531306233507
+    },
+    "shuffled vs base": {
+     "d": 0.0012017061078155589,
+     "lo": -0.0012946287214093467,
+     "hi": 0.0042914517231200195
+    },
+    "pass": false
+   },
+   "question (G)": {
+    "base": "display",
+    "auc_base": 0.7583578922179822,
+    "auc": 0.758172651058131,
+    "vs base": {
+     "d": -0.0001852411598511905,
+     "lo": -0.003329316265734622,
+     "hi": 0.002747620115217594
+    },
+    "vs shuffled": {
+     "d": 0.0007934408886538513,
+     "lo": -0.002943117380880453,
+     "hi": 0.004206093032486252
+    },
+    "shuffled vs base": {
+     "d": -0.0009786820485050418,
+     "lo": -0.004391365908326639,
+     "hi": 0.002368326569030052
+    },
+    "pass": false
+   },
+   "all (A-G)": {
+    "base": "exit",
+    "auc_base": 0.7742456014407879,
+    "auc": 0.7771491123117676,
+    "vs base": {
+     "d": 0.002903510870979731,
+     "lo": -0.0008800062402160774,
+     "hi": 0.006641916087980845
+    },
+    "vs shuffled": {
+     "d": 0.002617515312569485,
+     "lo": -0.0009794421351554615,
+     "hi": 0.0061601866748035245
+    },
+    "shuffled vs base": {
+     "d": 0.0002859955584102458,
+     "lo": -0.002667220522953459,
+     "hi": 0.0037054734700327496
+    },
+    "pass": false
+   }
+  }
+ },
+ "hazard_verdict": {
+  "B effort and engagement": false,
+  "D understanding": false,
+  "F form": false,
+  "answers (A-F)": false,
+  "question (G)": false,
+  "all (A-G)": false
+ },
+ "return_cv": {
+  "logit": {
+   "B effort and engagement": {
+    "base": "base",
+    "auc_base": 0.7297824467635788,
+    "auc": 0.7306444429085939,
+    "vs base": {
+     "d": 0.0008619961450150315,
+     "lo": -0.0059159875865861244,
+     "hi": 0.0083614406999952
+    },
+    "vs shuffled": {
+     "d": 0.0009061518495481202,
+     "lo": -0.0032150966583372716,
+     "hi": 0.00511700639988325
+    },
+    "shuffled vs base": {
+     "d": -4.41557045330887e-05,
+     "lo": -0.007312269132567378,
+     "hi": 0.007469748189826977
+    },
+    "pass": false
+   },
+   "D understanding": {
+    "base": "base",
+    "auc_base": 0.7297824467635788,
+    "auc": 0.7305868485113768,
+    "vs base": {
+     "d": 0.0008044017477979448,
+     "lo": -0.005782099790191808,
+     "hi": 0.007930670722311203
+    },
+    "vs shuffled": {
+     "d": -0.0006604157547555056,
+     "lo": -0.004707468763325451,
+     "hi": 0.003622768445705636
+    },
+    "shuffled vs base": {
+     "d": 0.0014648175025534504,
+     "lo": -0.0053831140380957735,
+     "hi": 0.008241929325178834
+    },
+    "pass": false
+   },
+   "F form": {
+    "base": "base",
+    "auc_base": 0.7297824467635788,
+    "auc": 0.7324605862341712,
+    "vs base": {
+     "d": 0.0026781394705923667,
+     "lo": -0.004416601590195593,
+     "hi": 0.010027270278276676
+    },
+    "vs shuffled": {
+     "d": 0.002595587501248109,
+     "lo": -0.0011914621995267104,
+     "hi": 0.006363152565825627
+    },
+    "shuffled vs base": {
+     "d": 8.255196934425779e-05,
+     "lo": -0.007230013967384366,
+     "hi": 0.007676127186222346
+    },
+    "pass": false
+   },
+   "answers (A-F)": {
+    "base": "base",
+    "auc_base": 0.7297824467635788,
+    "auc": 0.7311512736041038,
+    "vs base": {
+     "d": 0.0013688268405249726,
+     "lo": -0.005672911315123266,
+     "hi": 0.00908225043639633
+    },
+    "vs shuffled": {
+     "d": 0.0011864445826709202,
+     "lo": -0.0037903522798092225,
+     "hi": 0.006017768093196894
+    },
+    "shuffled vs base": {
+     "d": 0.00018238225785405238,
+     "lo": -0.006923922008689321,
+     "hi": 0.007067817369336251
+    },
+    "pass": false
+   },
+   "question (G)": {
+    "base": "base",
+    "auc_base": 0.7297824467635788,
+    "auc": 0.7273385245083358,
+    "vs base": {
+     "d": -0.002443922255243036,
+     "lo": -0.008611555530148913,
+     "hi": 0.0029704698874024587
+    },
+    "vs shuffled": {
+     "d": -3.839626481128011e-05,
+     "lo": -0.005769054303832996,
+     "hi": 0.005213817985649415
+    },
+    "shuffled vs base": {
+     "d": -0.002405525990431756,
+     "lo": -0.005230828159467282,
+     "hi": 0.0006636374937167294
+    },
+    "pass": false
+   },
+   "all (A-G)": {
+    "base": "base",
+    "auc_base": 0.7297824467635788,
+    "auc": 0.7306098862702637,
+    "vs base": {
+     "d": 0.0008274395066848461,
+     "lo": -0.006658091641597761,
+     "hi": 0.009082026533079459
+    },
+    "vs shuffled": {
+     "d": 0.0009176707289915154,
+     "lo": -0.0034317310267289957,
+     "hi": 0.005885956129149541
+    },
+    "shuffled vs base": {
+     "d": -9.023122230666925e-05,
+     "lo": -0.0074858647210933405,
+     "hi": 0.007750819872295832
+    },
+    "pass": false
+   }
+  },
+  "GB": {
+   "B effort and engagement": {
+    "base": "base",
+    "auc_base": 0.7452331037236697,
+    "auc": 0.7431021110266395,
+    "vs base": {
+     "d": -0.0021309926970302095,
+     "lo": -0.008406409075602625,
+     "hi": 0.004004676312728844
+    },
+    "vs shuffled": {
+     "d": -0.002595587501247776,
+     "lo": -0.010119498287767717,
+     "hi": 0.004225702207774896
+    },
+    "shuffled vs base": {
+     "d": 0.00046459480421756627,
+     "lo": -0.006290983155653484,
+     "hi": 0.007110471366741743
+    },
+    "pass": false
+   },
+   "D understanding": {
+    "base": "base",
+    "auc_base": 0.7452331037236697,
+    "auc": 0.7394045507253056,
+    "vs base": {
+     "d": -0.005828552998364045,
+     "lo": -0.01581131683628162,
+     "hi": 0.003004845884011478
+    },
+    "vs shuffled": {
+     "d": -0.005198854255457852,
+     "lo": -0.015065768086686554,
+     "hi": 0.005655871211143176
+    },
+    "shuffled vs base": {
+     "d": -0.0006296987429061929,
+     "lo": -0.008188160164559486,
+     "hi": 0.00719940279567186
+    },
+    "pass": false
+   },
+   "F form": {
+    "base": "base",
+    "auc_base": 0.7452331037236697,
+    "auc": 0.7403414195867025,
+    "vs base": {
+     "d": -0.004891684136967167,
+     "lo": -0.011171994336220268,
+     "hi": 0.0014021838000529824
+    },
+    "vs shuffled": {
+     "d": 0.0001843020710944332,
+     "lo": -0.005451045855928252,
+     "hi": 0.005416000234636477
+    },
+    "shuffled vs base": {
+     "d": -0.0050759862080616,
+     "lo": -0.011992661196743054,
+     "hi": 0.0019554834973774925
+    },
+    "pass": false
+   },
+   "answers (A-F)": {
+    "base": "base",
+    "auc_base": 0.7452331037236697,
+    "auc": 0.7360333586748682,
+    "vs base": {
+     "d": -0.0091997450488015,
+     "lo": -0.018269749095030728,
+     "hi": -0.0013112934223256075
+    },
+    "vs shuffled": {
+     "d": -0.004730419824759413,
+     "lo": -0.013644510128445511,
+     "hi": 0.0035275262465514845
+    },
+    "shuffled vs base": {
+     "d": -0.004469325224042087,
+     "lo": -0.014714192901486286,
+     "hi": 0.005323473543684101
+    },
+    "pass": false
+   },
+   "question (G)": {
+    "base": "base",
+    "auc_base": 0.7452331037236697,
+    "auc": 0.7350849709340275,
+    "vs base": {
+     "d": -0.010148132789642217,
+     "lo": -0.019193811976807754,
+     "hi": -0.0016278383517089685
+    },
+    "vs shuffled": {
+     "d": -0.0079979419602062,
+     "lo": -0.020892164277903684,
+     "hi": 0.0038712355662883693
+    },
+    "shuffled vs base": {
+     "d": -0.002150190829436016,
+     "lo": -0.012253345905289445,
+     "hi": 0.008452009967784275
+    },
+    "pass": false
+   },
+   "all (A-G)": {
+    "base": "base",
+    "auc_base": 0.7452331037236697,
+    "auc": 0.7282427565446432,
+    "vs base": {
+     "d": -0.016990347179026477,
+     "lo": -0.02815377485267096,
+     "hi": -0.006572247419328478
+    },
+    "vs shuffled": {
+     "d": -0.013434853057494589,
+     "lo": -0.026289955337671762,
+     "hi": -0.0013185298619138453
+    },
+    "shuffled vs base": {
+     "d": -0.003555494121531888,
+     "lo": -0.01430040489156673,
+     "hi": 0.007868015063686215
+    },
+    "pass": false
+   }
+  }
+ },
+ "return_cv_verdict": {
+  "B effort and engagement": false,
+  "D understanding": false,
+  "F form": false,
+  "answers (A-F)": false,
+  "question (G)": false,
+  "all (A-G)": false
+ },
+ "return_later": {
+  "logit": {
+   "B effort and engagement": {
+    "base": "base",
+    "auc_base": 0.7215862374296377,
+    "auc": 0.7154196445512617,
+    "vs base": {
+     "d": -0.006166592878375954,
+     "lo": -0.018862406146324406,
+     "hi": 0.009004012711044283
+    },
+    "vs shuffled": {
+     "d": -0.0030358611093542764,
+     "lo": -0.014588837536879779,
+     "hi": 0.007995943538734023
+    },
+    "shuffled vs base": {
+     "d": -0.0031307317690216774,
+     "lo": -0.013277627329504655,
+     "hi": 0.008935742527123234
+    },
+    "pass": false
+   },
+   "D understanding": {
+    "base": "base",
+    "auc_base": 0.7215862374296377,
+    "auc": 0.7179495288090569,
+    "vs base": {
+     "d": -0.003636708620580742,
+     "lo": -0.013374985163351519,
+     "hi": 0.007918157259406512
+    },
+    "vs shuffled": {
+     "d": -0.012206691543861892,
+     "lo": -0.02402104010348184,
+     "hi": -0.0023179932157112587
+    },
+    "shuffled vs base": {
+     "d": 0.00856998292328115,
+     "lo": -0.003211407369965602,
+     "hi": 0.024595271372000987
+    },
+    "pass": false
+   },
+   "F form": {
+    "base": "base",
+    "auc_base": 0.7215862374296377,
+    "auc": 0.7127632660805768,
+    "vs base": {
+     "d": -0.008822971349060849,
+     "lo": -0.020128338272650093,
+     "hi": 0.0038982698044844914
+    },
+    "vs shuffled": {
+     "d": -0.006008475112263545,
+     "lo": -0.01499098911057418,
+     "hi": 0.0021691416504769547
+    },
+    "shuffled vs base": {
+     "d": -0.0028144962367973037,
+     "lo": -0.013858015851897807,
+     "hi": 0.010845273496064864
+    },
+    "pass": false
+   },
+   "answers (A-F)": {
+    "base": "base",
+    "auc_base": 0.7215862374296377,
+    "auc": 0.718455505660616,
+    "vs base": {
+     "d": -0.0031307317690216774,
+     "lo": -0.01587187967211984,
+     "hi": 0.01095308367931378
+    },
+    "vs shuffled": {
+     "d": -0.008348618050724177,
+     "lo": -0.01998593073593064,
+     "hi": 0.0029090014415613674
+    },
+    "shuffled vs base": {
+     "d": 0.0052178862817025,
+     "lo": -0.004600911112796008,
+     "hi": 0.019475202853561777
+    },
+    "pass": false
+   },
+   "question (G)": {
+    "base": "base",
+    "auc_base": 0.7215862374296377,
+    "auc": 0.7154828916577067,
+    "vs base": {
+     "d": -0.006103345771930946,
+     "lo": -0.016693279920217383,
+     "hi": 0.004107917812955476
+    },
+    "vs shuffled": {
+     "d": -0.0064828284106001055,
+     "lo": -0.018426872559084265,
+     "hi": 0.004674085116226327
+    },
+    "shuffled vs base": {
+     "d": 0.00037948263866915966,
+     "lo": -0.003409738617490021,
+     "hi": 0.004356864821420222
+    },
+    "pass": false
+   },
+   "all (A-G)": {
+    "base": "base",
+    "auc_base": 0.7215862374296377,
+    "auc": 0.7221238378344191,
+    "vs base": {
+     "d": 0.0005376004047814575,
+     "lo": -0.008847097279393562,
+     "hi": 0.01102898736582684
+    },
+    "vs shuffled": {
+     "d": -0.002308519385238128,
+     "lo": -0.008666835158838903,
+     "hi": 0.0033393574640832586
+    },
+    "shuffled vs base": {
+     "d": 0.0028461197900195856,
+     "lo": -0.00552333184647521,
+     "hi": 0.014334339130257534
+    },
+    "pass": false
+   }
+  },
+  "GB": {
+   "B effort and engagement": {
+    "base": "base",
+    "auc_base": 0.7597242426159003,
+    "auc": 0.7603567136803492,
+    "vs base": {
+     "d": 0.0006324710644488585,
+     "lo": -0.013668948373374632,
+     "hi": 0.01428399445597677
+    },
+    "vs shuffled": {
+     "d": -0.006704193283157189,
+     "lo": -0.02174555641038865,
+     "hi": 0.00804041604158317
+    },
+    "shuffled vs base": {
+     "d": 0.007336664347606048,
+     "lo": -0.006825246085951266,
+     "hi": 0.020833897616468075
+    },
+    "pass": false
+   },
+   "D understanding": {
+    "base": "base",
+    "auc_base": 0.7597242426159003,
+    "auc": 0.7577635823161091,
+    "vs base": {
+     "d": -0.0019606602997912503,
+     "lo": -0.01078063892513541,
+     "hi": 0.005425296568229239
+    },
+    "vs shuffled": {
+     "d": -0.00866485358294855,
+     "lo": -0.02629141970879436,
+     "hi": 0.00629662070524399
+    },
+    "shuffled vs base": {
+     "d": 0.0067041932831573,
+     "lo": -0.006917694072969835,
+     "hi": 0.02172054038011044
+    },
+    "pass": false
+   },
+   "F form": {
+    "base": "base",
+    "auc_base": 0.7597242426159003,
+    "auc": 0.7622541268736955,
+    "vs base": {
+     "d": 0.002529884257795212,
+     "lo": -0.006496880755966489,
+     "hi": 0.01102277915041144
+    },
+    "vs shuffled": {
+     "d": -0.00012649421288990492,
+     "lo": -0.01094155261823987,
+     "hi": 0.010530447001777845
+    },
+    "shuffled vs base": {
+     "d": 0.002656378470685117,
+     "lo": -0.007237885321466112,
+     "hi": 0.012383097668828067
+    },
+    "pass": false
+   },
+   "answers (A-F)": {
+    "base": "base",
+    "auc_base": 0.7597242426159003,
+    "auc": 0.7570046170387705,
+    "vs base": {
+     "d": -0.0027196255771297917,
+     "lo": -0.017346563978195815,
+     "hi": 0.010809517957898003
+    },
+    "vs shuffled": {
+     "d": -0.01751944848523168,
+     "lo": -0.035540243127408694,
+     "hi": -0.0006407302993312722
+    },
+    "shuffled vs base": {
+     "d": 0.01479982290810189,
+     "lo": -0.0015842932605968057,
+     "hi": 0.03208109860786681
+    },
+    "pass": false
+   },
+   "question (G)": {
+    "base": "base",
+    "auc_base": 0.7597242426159003,
+    "auc": 0.7543482385680855,
+    "vs base": {
+     "d": -0.0053760040478147975,
+     "lo": -0.025345550559234886,
+     "hi": 0.015153224377847508
+    },
+    "vs shuffled": {
+     "d": 0.005123015622035321,
+     "lo": -0.01761694210716889,
+     "hi": 0.02967048792963747
+    },
+    "shuffled vs base": {
+     "d": -0.010499019669850118,
+     "lo": -0.03041598079195272,
+     "hi": 0.008739232070270395
+    },
+    "pass": false
+   },
+   "all (A-G)": {
+    "base": "base",
+    "auc_base": 0.7597242426159003,
+    "auc": 0.7488457403073809,
+    "vs base": {
+     "d": -0.010878502308519389,
+     "lo": -0.03227123107307447,
+     "hi": 0.011237778967406768
+    },
+    "vs shuffled": {
+     "d": -0.0120169502245272,
+     "lo": -0.03643383326108217,
+     "hi": 0.01031461388918333
+    },
+    "shuffled vs base": {
+     "d": 0.001138447916007812,
+     "lo": -0.020084693918122738,
+     "hi": 0.02369321654025108
+    },
+    "pass": false
+   }
+  }
+ },
+ "return_later_verdict": {
+  "B effort and engagement": false,
+  "D understanding": false,
+  "F form": false,
+  "answers (A-F)": false,
+  "question (G)": false,
+  "all (A-G)": false
+ }
+}

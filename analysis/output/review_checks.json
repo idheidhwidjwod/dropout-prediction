@@ -1,0 +1,88 @@
+{
+ "paused_return_over_14d_share": 0.031135531135531136,
+ "paused_return_over_14d_n": 17,
+ "paused_with_14d_followup_n": 394,
+ "paused_with_14d_followup_return_over_14d_share": 0.04314720812182741,
+ "fixed_window_share": {
+  "paused": 0.38444767441860467,
+  "abandoned": 0.35901162790697677,
+  "completed": 0.2565406976744186
+ },
+ "fixed_window_counts": {
+  "paused": 529,
+  "abandoned": 494,
+  "completed": 353
+ },
+ "fixed_window_noncompleted_return": 0.5171065493646139,
+ "abandoned_n": 477,
+ "abandoned_then_other_lesson_share": 0.3710691823899371,
+ "learners_last_sitting_abandoned_share": 0.5607476635514018,
+ "match_in_window_by_end": {
+  "0": 0.928740779768177,
+  "1": 0.8554533508541393
+ },
+ "unmatched_total": 2032,
+ "unmatched_before_window": 730,
+ "unmatched_in_window_by_task": {
+  "text": 531,
+  "other": 291,
+  "multimedia": 146,
+  "interactive": 133,
+  "open": 81,
+  "diagram": 35
+ },
+ "match_in_window_by_task": {
+  "diagram": 0.959,
+  "fill": 0.959,
+  "interactive": 0.951,
+  "multimedia": 0.923,
+  "open": 0.957,
+  "other": 0.445,
+  "quiz": 0.932,
+  "roleplay": 0.952,
+  "text": 0.926
+ },
+ "match_in_window_first_view": 0.8487836949375411,
+ "match_in_window_later_view": 0.92940401712216,
+ "unmatched_end_views_in_window": 220,
+ "unmatched_end_ci_zero_share": 0.18181818181818182,
+ "unmatched_in_window_ci_zero_share": 0.16897081413210446,
+ "matched_in_window_ci_zero_share": 0.17190340171384055,
+ "hazard_in_window_matched": 0.08452350038950922,
+ "hazard_in_window_unmatched": 0.16897081413210446,
+ "contrast_ci": {
+  "views_median": {
+   "d": -2.4265,
+   "lo": -4.0,
+   "hi": -1.0
+  },
+  "engaged_median": {
+   "d": -3.4771551,
+   "lo": -4.939868125,
+   "hi": -2.0006262500000003
+  },
+  "single_share": {
+   "d": 0.10593890404252289,
+   "lo": 0.052714984269138024,
+   "hi": 0.16010642978712222
+  },
+  "guest_share": {
+   "d": 0.13078064440958226,
+   "lo": 0.05668788389721298,
+   "hi": 0.20003234703122252
+  },
+  "sample_share": {
+   "d": 0.1854776045118841,
+   "lo": 0.10962499021858242,
+   "hi": 0.25575537953797156
+  },
+  "prior_share": {
+   "d": 0.012896156433737392,
+   "lo": -0.047442415414893364,
+   "hi": 0.07451590519008017
+  }
+ },
+ "abandon_events_first_view_share": 0.33752620545073375,
+ "abandon_events_guest_share": 0.27882599580712786,
+ "abandon_events_sample_share": 0.3312368972746331
+}

@@ -1,0 +1,277 @@
+% Package 1 slides, in the style of the WP2 deck (beamer, 16:9, Latin Modern Sans, blue titles).
+% Build: latexmk -pdf p1_slides.tex   (figures: python make_figures.py)
+% All numbers come from ../results/*.json and the paper's share rerun (analysis/output/eval_rq1_*.json).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\definecolor{wpblue}{RGB}{42,120,214}
+\definecolor{wptext}{RGB}{31,31,31}
+\definecolor{wpgrey}{RGB}{107,107,107}
+\setbeamercolor{normal text}{fg=wptext}
+\setbeamercolor{structure}{fg=wpblue}
+\setbeamercolor{frametitle}{fg=wpblue}
+\setbeamercolor{title}{fg=wpblue}
+\setbeamercolor{subtitle}{fg=wpblue}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{wpgrey}{\insertframenumber}\hspace{1.2em}\vspace{0.8em}}
+\newcommand{\foot}[1]{{\color{wpgrey}#1}}
+\newcommand{\up}[1]{\textcolor{wpblue}{#1}}
+
+\title{Does what learners type tell us they will leave?}
+\subtitle{Typed answers and answer effort in the drop-off model}
+\author{Christophe Charbonnel}
+\institute{Team N3, CS-433 ML4Science, with the data provider}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{The question}
+After each exercise view, the model predicts: will the learner stop the sitting here?\\
+Does what the learner typed into the exercise help?
+
+\vspace{1em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+Current model
+\begin{itemize}
+\item Gradient boosting, 113 features
+\item AUC .784 (later period .778)
+\item Random forest, same features: .783 (.774)
+\item Does not read what the learner typed
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+Our approach
+\begin{itemize}
+\item Add the typed answer to the current model, as its meaning or its effort
+\item Choose the version on earlier sittings, test once on later ones
+\item Check against the same answers, shuffled
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{1em}
+\foot{17,436 exercise views, 1,580 sitting ends, 535 learners. 2,180 views have a typed answer (310 learners).}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{What we add, in three blocks}
+\begin{columns}[T]
+\begin{column}{0.34\textwidth}
+Meaning of the answer
+\begin{itemize}
+\item text turned into 1,536 numbers (embedding)
+\item reduced to 32 numbers (PCA)
+\end{itemize}
+\end{column}
+\begin{column}{0.33\textwidth}
+Effort
+\begin{itemize}
+\item number of characters
+\item number of words
+\item time to submit
+\item change since earlier in the sitting
+\end{itemize}
+\end{column}
+\begin{column}{0.30\textwidth}
+Typed / submitted
+\begin{itemize}
+\item typed something
+\item submitted an answer
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{1.5em}
+\foot{All are known when the view closes: the model never sees the future. Answers are short (median 16 words).}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Which current model?}
+\begin{columns}[c]
+\begin{column}{0.50\textwidth}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Predicts when the view & AUC & Later period \\
+\midrule
+is shown (89 features) & .754 & .758 \\
+closes (113 features) & .784 & .778 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\foot{Gradient boosting, same 5-fold cross-validation by learner as the paper. Random forest in backup.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}
+\item An answer only exists once the view closes, so we compare with the second row
+\item Against the first row, ``no answer'' looks very predictive: 16.5\% of views without an answer end the sitting, 6.5\% with one
+\item That only says the learner left: it is not a fair test
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Later period: the words do not help}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_hazard.pdf}
+\end{column}
+\begin{column}{0.42\textwidth}
+How the learner answers matters more than what they write.
+\begin{itemize}
+\item Meaning: \up{+.001} and \up{+.002}, no gain
+\item Meaning + effort, random forest: \up{+.013}, but shuffled answers give almost the same
+\item Typed / submitted: \up{+.008} for random forest only
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.5em}
+\foot{Trained on earlier sittings, tested once on 5,175 later views (399 ends). Current model: .778 and .774.}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Can we warn 3 views earlier?}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Later period, AUC & Gradient b. & Random f. \\
+\midrule
+Current model & .636 & .661 \\
++ meaning & .648 & .661 \\
++ meaning + effort & .644 & .664 \\
++ typed / submitted & .634 & .665 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\foot{Views that do not end the sitting (15,856). Target: the sitting ends within the next 3 views.}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{itemize}
+\item Harder than the next view: the current model only reaches .636 to .661
+\item Meaning, gradient boosting: +.011, but shuffled answers give +.010
+\item No question passes on both models
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{What this means for the data provider}
+\vfill
+\begin{itemize}
+\item What learners write does not, on its own, tell us they are about to leave
+\item Skipping the answer is a small warning sign, and it needs no language model
+\item To test the meaning again, we need many more typed answers (only 12\% of views have one)
+\end{itemize}
+\vfill
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Backup: how we tested}
+\begin{itemize}
+\item Earlier sittings (before 1 Oct 2026): 12,261 views, 1,181 ends. 5-fold cross-validation by learner, to choose one version per question.
+\item The choice is saved in a lock file before the test; changing it afterwards is refused or reported.
+\item Later sittings: 5,175 views, 399 ends, tested once. Same cut as the paper's temporal split.
+\item Control: the same model with the answers shuffled between views. It keeps who typed, but breaks the link between text and view.
+\item A question passes if the gain over the current model and over the shuffled control both have a 95\% interval above 0, for gradient boosting \emph{and} random forest.
+\end{itemize}
+\foot{95\% intervals from 1,000 resamples of learners. The current model reproduces the paper's predictions exactly.}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Backup: all results, later period}
+\centering
+\footnotesize
+\begin{tabular}{llcc}
+\toprule
+Target & Added to the current model & Gradient boosting & Random forest \\
+\midrule
+Next view & meaning & +.001 [$-$.010, +.012] & +.002 [$-$.001, +.005] \\
+ & meaning + effort & +.002 [$-$.012, +.016] & +.013 [+.003, +.024] \\
+ & \quad vs shuffled answers & $-$.005 [$-$.016, +.006] & +.002 [$-$.002, +.006] \\
+ & typed / submitted & +.006 [$-$.004, +.016] & +.008 [+.002, +.015] \\
+\midrule
+Next 3 views & meaning & +.011 [+.001, +.021] & +.000 [$-$.004, +.004] \\
+ & \quad vs shuffled answers & +.002 [$-$.007, +.011] & $-$.002 [$-$.005, +.001] \\
+ & meaning + effort & +.008 [$-$.002, +.017] & +.002 [$-$.002, +.006] \\
+ & typed / submitted & $-$.003 [$-$.008, +.003] & +.004 [+.001, +.006] \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\foot{Gain in AUC over the current model [95\% CI]; no question passes on both models. Current model: next view .778 / .774, next 3 views .636 / .661.\\
+Effort adds nothing beyond typed / submitted: $-$.000 and +.003 (both intervals include 0).}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Backup: current models, all numbers}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{When the view is shown (89)} & \multicolumn{2}{c}{When the view closes (113)} \\
+Current model & AUC & Later period & AUC & Later period \\
+\midrule
+Gradient boosting & .754 & .758 & .784 & .778 \\
+Random forest & .761 & .758 & .783 & .774 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\foot{AUC: 5-fold cross-validation by learner on all sittings, as in the paper (share data, 17,436 views).\\
+Later period: trained before 1 Oct 2026, tested after. The ``.754'' in our project plan is the first column.}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Backup: versions tried on earlier sittings}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Added to the current model & Gradient boosting & Random forest \\
+\midrule
+meaning, 16 numbers (PCA) & +.003 [$-$.002, +.008] & +.001 [$-$.002, +.003] \\
+meaning, 32 numbers (PCA), \emph{chosen} & +.003 [$-$.002, +.007] & +.002 [$-$.000, +.003] \\
+meaning, one risk score (logistic) & +.000 [$-$.002, +.003] & $-$.000 [$-$.002, +.001] \\
+typed / submitted & +.011 [+.004, +.017] & +.007 [+.004, +.011] \\
+effort (7 measures) & +.010 [+.003, +.017] & +.009 [+.004, +.014] \\
+meaning (32) + effort & +.012 [+.004, +.020] & +.009 [+.004, +.014] \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\foot{Gain in AUC over the current model (.780 / .785 on earlier sittings), 5-fold cross-validation by learner.\\
+Every gain comes from typed / submitted, so it was added as a third question before the test.}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Backup: where the typed answers come from}
+\begin{itemize}
+\item Free-text fields of the activity log, joined per view
+\item An answer counts for a view if it was sent between display and 2 s after the view closed (92\% are sent in the last 2 s)
+\item 2,157 different texts, turned into numbers with OpenAI text-embedding-3-small on the group's Azure endpoint in Switzerland (approved on 8 Dec 2026)
+\item Views without a typed answer get zeros
+\end{itemize}
+\foot{No answer is quoted in these slides: all numbers are aggregates.}
+\end{frame}
+
+\end{document}
